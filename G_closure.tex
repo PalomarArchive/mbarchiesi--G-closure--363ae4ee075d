@@ -1,0 +1,1578 @@
+\documentclass[11pt,a4paper]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage[body={16cm,23cm},centering]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,esint}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,calc,positioning,patterns}
+\usepackage[pdftitle={The local character of G-closure for nonconvex integral functionals},pdfauthor={M. Barchiesi},colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem*{restate}{Theorem~\ref{thm:gclosure}} 
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\T}{\mathbb T^n}
+\newcommand{\M}{\mathcal M_{\T}}
+\newcommand{\JJ}{\mathbb J}
+\newcommand{\per}{\mathrm{per}}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\SO}{SO}
+\definecolor{ink}{RGB}{34,43,53}
+\definecolor{slate}{RGB}{106,121,137}
+\definecolor{teal}{RGB}{0,110,114}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+
+\title[The local character of $G$-closure]{The local character of $G$-closure \\ for nonconvex integral functionals}
+\author{M. Barchiesi}
+\address[M. Barchiesi]{Dipartimento di Matematica, Informatica e Geoscienze,
+Universit\`a degli Studi di Trieste, Via Weiss 2 - 34128 Trieste, Italy.}
+\email{barchies@gmail.com}
+\date{13 December 2026}
+\begin{abstract}
+We characterize the effective energy densities of mixtures of finitely many
+nonconvex materials with prescribed local volume fractions and common
+two-sided $p$-growth, $1<p<\infty$. A density admits a realization by
+$\Gamma$-convergence on every open subset if and only if, at almost every
+point, it is a pointwise limit of homogenized densities of periodic mixtures
+with the prescribed fractions. The proof uses continuity of periodic
+homogenization under $\Gamma$-convergence on the unit cube. A single
+periodic Lipschitz truncation controls competitors on supercells of
+arbitrary size. We prove that the supercell values converge uniformly
+over the growth class after normalization by $\max\{1,|\xi|^p\}$.
+For two polyconvex materials occupying the triangular halves of a square,
+the homogenized energy vanishes at zero and the minimum over all affine
+slopes is positive on every finite supercell. We give matching bounds
+for this minimum and for the error after quasiconvexification.
+\end{abstract}
+\subjclass[2020]{Primary 49J45, Secondary 74Q05, 74Q15}
+\keywords{$G$-closure, periodic homogenization, $\Gamma$-convergence, mixtures}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Which effective energy densities can be obtained by mixing a finite number
+of materials in prescribed local proportions? Babadjian and
+Barchiesi~\cite{BB2009} developed a localization approach for general
+nonconvex constituents and established a periodic representation of the
+local classes for convex constituents. We prove the local characterization
+under common growth and coercivity assumptions alone.
+
+Let $\Omega\subset\R^n$ be nonempty, bounded and open, $Q=(0,1)^n$, and $1<p<\infty$.
+Let $W^{(1)},\ldots,W^{(N)}\colon\R^{m\times n}\to[0,\infty)$ be continuous
+and satisfy the common two-sided $p$-growth bounds~\eqref{eq:growth}.
+Write $\chi$ for the vector of characteristic functions of a measurable
+partition and $W_\chi(x,\xi)=\sum_i\chi^{(i)}(x)W^{(i)}(\xi)$.
+For a constant fraction vector $\theta$, let $G_\theta$ consist of the pointwise
+limits of sequences of homogenized densities of $Q$-periodic mixtures
+with $\int_Q\chi\,dx=\theta$.
+
+\begin{theorem}[Local $G$-closure]\label{thm:gclosure}
+Let $\theta\in L^\infty(\Omega;[0,1]^N)$ with $\sum_i\theta^{(i)}=1$
+almost everywhere, and let $W^*$ be a nonnegative Carath\'eodory density
+satisfying the same growth bounds. The following conditions are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em]
+\item There is a sequence of partitions $\chi_k\overset{*}{\rightharpoonup}\theta$
+in $L^\infty(\Omega;\R^N)$ such that for every open $A\subseteq\Omega$,
+\[
+ \left[u\mapsto\int_A W_{\chi_k}(x,\nabla u)\,dx\right]
+ \xrightarrow{\Gamma}
+ \left[u\mapsto\int_A W^*(x,\nabla u)\,dx\right]
+\]
+in the weak topology of $W^{1,p}(A;\R^m)$.
+\item $W^*(x,\cdot)\in G_{\theta(x)}$ for almost every $x\in\Omega$.
+\end{enumerate}
+\end{theorem}
+
+For constant fractions $\theta$, let $\mathcal G_\theta$ be the class
+of homogeneous densities realized as in \textup{(i)}. The central
+identification is
+\begin{equation}\label{eq:introG}
+ \mathcal G_\theta=G_\theta .
+\end{equation}
+The inclusion $\mathcal G_\theta\subset G_\theta$ is the main difficulty.
+The convex proof uses equality of the one-cell and homogenized integrands,
+which can fail for nonconvex energies \cite{Muller1987,BB2009,BG2010}.
+
+\medskip
+\noindent\textbf{Continuity of periodic homogenization.}
+For a $Q$-periodic density $f$, let $c_j(f,\xi)$ be the infimum of the
+mean energy over $\xi$-affine-periodic deformations on $jQ$, and set
+$f_{\rm hom}(\xi)=\inf_{j\geq1}c_j(f,\xi)$.
+Suppose the $f_k$ satisfy the common bounds~\eqref{eq:growth} and their
+integral functionals $\Gamma$-converge on $Q$ in the weak $W^{1,p}$ topology
+to the integral functional of a nonnegative Carath\'eodory density $f$
+with uniform upper $p$-growth. After periodic extension,
+Theorem~\ref{thm:main} gives
+\begin{equation}\label{eq:introcontinuity}
+ (f_k)_{\rm hom}(\xi)\longrightarrow f_{\rm hom}(\xi)
+ \qquad\text{for every }\xi\in\R^{m\times n}.
+\end{equation}
+For the upper bound we first fix the period. For the lower bound the
+periods may diverge. A single truncation at a dyadic level on the rescaled
+torus bounds the gradients independently of the period. Compactness gives
+a uniform $\Gamma$-liminf comparison on the unit tiles. We glue the
+comparison maps in thin collars at small cost per unit volume.
+
+We apply \eqref{eq:introcontinuity} to the periodized partitions and
+then correct their volume fractions. The same truncation controls the
+change in all cell values, giving $\mathcal G_\theta\subset G_\theta$.
+Periodic homogenization and a diagonal argument give the reverse inclusion.
+Blow-up and reconstruction as in \cite[Theorem~3.5]{BB2009}, with convergence
+on every open subset, yield the local equivalence.
+
+\medskip
+\noindent\textbf{Approximation by supercells.}
+Corollary~\ref{cor:uniform} shows that the entire sequence $c_L(f,\xi)$
+converges to $f_{\rm hom}(\xi)$ uniformly over the common growth class
+and all matrices after division by $\max\{1,|\xi|^p\}$.
+For a sequence as in Theorem~\ref{thm:main}, Corollary~\ref{cor:all-periods}
+gives convergence of $c_j(f_k,\xi)$ to $c_j(f,\xi)$ uniformly in all
+periods $j$ and locally uniformly in $\xi$.
+
+Can finitely many periods give the exact energy after quasiconvexification?
+Even two materials suffice for a counterexample. Write $\mathcal Q$ for
+the quasiconvex envelope in the matrix variable.
+
+\begin{theorem}[A two-phase mixture requiring arbitrarily large supercells]\label{thm:nostab}
+Let $Q=(0,1)^2$. There are two frame-indifferent polyconvex densities $W_+,W_-\in\mathcal F(\alpha,4)$ for some common $\alpha$ with the following property. Assign $W_+$ and $W_-$ to the two triangles cut out by the diagonal $x_1=x_2$ in $Q$ and extend this mixture $f$ periodically. The two volume fractions are $1/2$. Then $f_{\rm hom}(0)=0$, and for each integer $L\geq1$ the minimum
+\[
+ \delta_L:=\min_{\xi\in\R^{2\times2}}c_L(f,\xi)
+\]
+is attained by an affine-periodic deformation on $LQ$. For constants $0<c\leq C$ independent of $L$, one has
+\begin{equation}\label{eq:two-rate}
+  c\,\frac{\dist(\sqrt2\,L,\Z)^2}{L^2}
+  \leq \delta_L\leq c_L(f,0)
+  \leq C\,\frac{\dist(\sqrt2\,L,\Z)^2}{L^2}.
+\end{equation}
+In particular $\delta_L>0$ for every $L$ and $c_L(f,0)\leq C/L^2$. The quasiconvex envelope of $c_L(f,\cdot)$ is bounded below by $\delta_L$ on $\R^{2\times2}$, and for every finite $J$,
+\[
+  \mathcal Q\!\left[\min_{1\leq j\leq J}c_j(f,\cdot)\right](0)
+   \geq \min_{1\leq j\leq J}\delta_j>0=f_{\rm hom}(0).
+\]
+\end{theorem}
+
+M\"uller's laminate illustrates the failure of the one-cell formula in nonconvex homogenization~\cite{Muller1987}. In \cite[Theorem~5]{BG2010} the one-cell energy has a positive minimum over all slopes and a period-two competitor attains the homogenized value at the chosen matrix. In Theorem~\ref{thm:nostab} the minimum stays positive at every finite period. The two wells have opposite Jacobian signs. This allows a zero-energy
+deformation to fold the two triangles onto the same triangle.
+The construction therefore does not impose orientation preservation. A unit lattice shift rotates its image by $2\pi\sqrt2$, precluding affine-periodicity on any integer supercell. Roots of unity give periodic approximations, and geometric rigidity on the triangles gives the matching lower bound in~\eqref{eq:two-rate}.
+
+Sections~\ref{sec:notation}--\ref{sec:continuity} establish continuity.
+Section~\ref{sec:gclosure} proves the local characterization,
+Section~\ref{sec:finite} treats uniform convergence and
+Section~\ref{sec:example} proves Theorem~\ref{thm:nostab}.
+
+\section{Notation and preliminary statements}\label{sec:notation}
+
+We follow the notation of \cite{BB2009}. The set $\Omega$ is a nonempty bounded open subset of $\R^n$, $Q=(0,1)^n$, and $\mathcal O(\Omega)$ denotes the family of open subsets of $\Omega$. We write $\mathcal L^n$ for Lebesgue measure, $\fint_E$ for the normalized integral on a measurable set of positive finite measure, and $\langle x\rangle$ for the componentwise fractional part of $x$. The symbol $\xi$ denotes an element of $\R^{m\times n}$. The symbols $\rightharpoonup$ and $\overset{*}{\rightharpoonup}$ denote weak and weak-star convergence, respectively.
+
+Let $p\in(1,\infty)$ and $\alpha=(\alpha_1,\alpha_2,\alpha_3)\in(0,\infty)^3$. We denote by $\mathcal{F}(\alpha,p)$ the class of continuous functions $f:\R^{m\times n}\to[0,\infty)$ satisfying
+\begin{equation}\label{eq:growth}
+ \alpha_1|\xi|^p-\alpha_2\leq f(\xi)
+ \leq\alpha_3(1+|\xi|^p)
+ \qquad\text{for every }\xi\in\R^{m\times n}.
+\end{equation}
+The class $\mathcal{F}(\alpha,p,\Omega)$ consists of the Carath\'eodory functions $f:\Omega\times\R^{m\times n}\to[0,\infty)$ for which $f(x,\cdot)\in\mathcal{F}(\alpha,p)$ for almost every $x$. Constants denoted by $C$ may change from line to line; any dependence relevant to a limiting argument will be specified.
+
+\subsection{\texorpdfstring{$\Gamma$}{Gamma}-convergence and periodic cell problems}
+
+For $f_k\in\mathcal{F}(\alpha,p,Q)$ and a nonnegative Carath\'eodory density $f$ with uniform upper $p$-growth, set
+\[
+ F_k(u)=\int_Q f_k(x,\nabla u)\,dx,
+ \qquad F(u)=\int_Q f(x,\nabla u)\,dx.
+\]
+Unless specified otherwise, $\Gamma$-convergence is sequential with respect
+to the weak topology of $W^{1,p}$ on the indicated domain, with unrestricted
+boundary values. Thus $F_k\xrightarrow{\Gamma}F$ means that the liminf
+inequality holds along every weakly convergent sequence and that each map
+admits a weakly convergent recovery sequence. We call convergence
+\emph{localized} if the same sequence $\Gamma$-converges on every open
+subset to the integral functionals given by a common density.
+The localized compactness and integral representation theorems
+\cite[Theorem~12.5]{BD1998}, \cite[Theorem~4.2]{Braides2006} provide such
+convergence along a subsequence under~\eqref{eq:growth}.
+
+\medskip
+\noindent\textbf{Subsequences and localization.}
+On a bounded Lipschitz open set $D$, the above notion is equivalent
+under~\eqref{eq:growth} to $\Gamma$-convergence in strong $L^p(D;\R^m)$
+after extending the functionals by $+\infty$ off $W^{1,p}$.
+Indeed, a weakly converging $W^{1,p}$ sequence converges strongly in
+$L^p$ by Rellich compactness. Conversely, for a strongly $L^p$-converging
+sequence with finite energy liminf, pass to a subsequence attaining
+that liminf. Coercivity bounds the gradients, so the subsequence
+converges weakly in $W^{1,p}$ to the same limit. The same argument applies
+to a strong $L^p$ recovery sequence of finite limiting energy.
+
+In particular, if every subsequence admits a further subsequence with the
+same localized integral limit, the full sequence converges to this limit
+on every open set. First apply the metric subsequence criterion
+\cite[Proposition~8.3]{DalMaso1993} on each smooth open set compactly
+contained in the reference domain. For an arbitrary open subset $A$,
+choose a smooth exhaustion $A_i\Subset A$, $A_i\uparrow A$.
+Restriction and nonnegativity give the liminf inequality on $A$.
+Given $u\in W^{1,p}(A;\R^m)$, take recovery sequences on $A_i$ matching
+$u$ near $\partial A_i$ \cite[Proposition~11.7]{BD1998}. Extend them by
+$u$ on $A\setminus A_i$. The added energy is bounded by
+\[
+ \alpha_3\int_{A\setminus A_i}(1+|\nabla u|^p)\,dx\longrightarrow0.
+\]
+A diagonal choice gives strong $L^p(A)$ convergence and the required
+upper bound. Coercivity then gives weak $W^{1,p}(A)$ convergence.
+We use this localized subsequence criterion throughout
+Section~\ref{sec:gclosure}.
+
+\medskip
+\noindent\textbf{Stability under pointwise convergence.}
+Suppose $g_k,g\in\mathcal F(\alpha,p,D)$ on a bounded open set $D$,
+and that for every $x$ outside a single null set in $D$ the maps
+$g_k(x,\cdot)$ are quasiconvex and $g_k(x,\xi)\to g(x,\xi)$ for every
+$\xi$. Then
+\[
+ \left[u\mapsto\int_D g_k(x,\nabla u)\,dx\right]
+ \xrightarrow{\Gamma}
+ \left[u\mapsto\int_D g(x,\nabla u)\,dx\right].
+\]
+This follows from \cite[Remark~2.2(v)]{BB2009} on Lipschitz sets and
+from the preceding exhaustion argument on arbitrary bounded open sets.
+
+\medskip
+\noindent\textbf{Periodic extension.}
+Every integrand defined on $Q$ is extended periodically by
+$f(y,\xi)=f(\langle y\rangle,\xi)$ for almost every $y$.
+Values on the grid faces may be assigned arbitrarily within the growth bounds.
+For $j\in\mathbb N=\{1,2,\ldots\}$ let $W^{1,p}_{\per}(jQ;\R^m)$
+be the functions whose periodic extensions belong to
+$W^{1,p}_{\rm loc}(\R^n;\R^m)$. Define
+\begin{align}
+ c_j(f,\xi)&:=\inf_{\varphi\in W^{1,p}_{\per}(jQ;\R^m)}
+  \fint_{jQ} f(y,\xi+\nabla\varphi(y))\,dy,\label{eq:cell}\\
+ f_{\rm cell}(\xi)&:=c_1(f,\xi),\qquad
+ f_{\rm hom}(\xi):=\inf_{j\in\mathbb N}c_j(f,\xi).\label{eq:hom}
+\end{align}
+The auxiliary notation $c_j$ records a fixed supercell; $f_{\rm cell}$ and $f_{\rm hom}$ agree with \cite[(2.2)]{BB2009}. For integrands in $\mathcal{F}(\alpha,p,Q)$, the latter is the density furnished by periodic homogenization \cite[Theorem~2.5]{BB2009}. The trace condition for $\xi$-affine-periodic maps $u(y)=\xi y+\varphi(y)$ is
+\[
+ u(y+je_i)=u(y)+j\xi e_i.
+\]
+
+\begin{theorem}[Continuity of periodic homogenization]\label{thm:main}
+Let $f_k\in\mathcal{F}(\alpha,p,Q)$, extended $Q$-periodically. Let $f$ be a nonnegative Carath\'eodory density on $Q$, extended periodically, such that $f(x,\xi)\leq C_f(1+|\xi|^p)$ for a.e. $x$ and every $\xi$. Suppose that
+\[
+ F_k\xrightarrow{\Gamma}F
+ \qquad\text{in the weak topology of }W^{1,p}(Q;\R^m).
+\]
+Then, for every $\xi\in\R^{m\times n}$,
+\begin{equation}\label{eq:main}
+ (f_k)_{\rm hom}(\xi)\longrightarrow f_{\rm hom}(\xi).
+\end{equation}
+Moreover, for each fixed $j\in\mathbb N$,
+\begin{equation}\label{eq:fixedmain}
+ c_j(f_k,\xi)\longrightarrow c_j(f,\xi).
+\end{equation}
+\end{theorem}
+
+The theorem applies in particular to the possibly inhomogeneous limits
+provided by localized $\Gamma$-compactness. Its hypothesis concerns only
+the unrestricted functionals on $Q$.
+
+The cell values are independent of the choice of representing density on $Q$. Indeed, if $f$ and $g$ represent the same functional on every $u\in W^{1,p}(Q;\R^m)$, extend both $Q$-periodically. For every $U\in W^{1,p}(jQ;\R^m)$, summing the equality of the two functionals over the translated unit tiles gives
+\[
+ \int_{jQ}f(y,\nabla U)\,dy=\int_{jQ}g(y,\nabla U)\,dy.
+\]
+Hence $c_j(f,\xi)=c_j(g,\xi)$ for all $j,\xi$, and $f_{\rm hom}=g_{\rm hom}$.
+
+\begin{corollary}[Homogeneous effective density]\label{cor:homogeneous}
+Under the hypotheses of Theorem~\ref{thm:main}, if $f(x,\xi)=W^*(\xi)$ is independent of $x$, then
+\[
+ (f_k)_{\rm hom}(\xi)\longrightarrow W^*(\xi)
+ \qquad\text{for every }\xi\in\R^{m\times n}.
+\]
+\end{corollary}
+
+\section{Periodic Lipschitz truncation}\label{sec:decomposition}
+
+On the flat torus $\T=\R^n/\Z^n$ we use normalized Lebesgue measure and the geodesic distance $d_{\T}$. The Hardy--Littlewood maximal operator $\M$ over centered balls satisfies, for $1<p<\infty$,
+\begin{equation}\label{eq:maximal}
+ \|\M q\|_{L^p(\T)}\leq C_{n,p}\|q\|_{L^p(\T)}.
+\end{equation}
+For $z\in W^{1,p}(\T;\R^m)$ put $g=\M(|z|+|\nabla z|)$ and $S_\lambda=\{g\leq\lambda\}$. For every $\lambda>0$ there is $T_\lambda z\in W^{1,\infty}(\T;\R^m)$ such that
+\begin{equation}\label{eq:truncation}
+ T_\lambda z=z,\quad \nabla(T_\lambda z)=\nabla z\quad\text{a.e. on }S_\lambda,
+ \qquad \|\nabla(T_\lambda z)\|_\infty\leq C_{m,n}\lambda.
+\end{equation}
+
+We recall the argument of \cite[proof of Lemma~4.13]{Rindler2018} on the torus. Let $x,y$ be Lebesgue points of $z$ in $S_\lambda$ and put $r=d_{\T}(x,y)>0$. If $r<1/8$, all balls of radius at most $2r$ lift isometrically to $\R^n$. Writing $z_B$ for the mean on $B$, Poincar\'e's inequality on the balls $B_{2^{-i}r}(x)$ bounds the difference of successive means by $C2^{-i}r\lambda$. Summation gives $|z(x)-z_{B_r(x)}|\leq Cr\lambda$, and likewise at $y$. Both radius-$r$ balls lie in $B_{2r}(x)$, so comparison with its mean by Poincar\'e gives $|z(x)-z(y)|\leq Cr\lambda$. For $r\geq1/8$ this follows from $|z(x)|,|z(y)|\leq\lambda$. Extend the values at these Lebesgue points componentwise by the McShane formula on $\T$, taking zero if there are no such points. Locality of weak derivatives gives the gradient identity in \eqref{eq:truncation}.
+
+\begin{lemma}[Approximation with bounded gradients]\label{lem:replacement}
+Fix $\xi\in\R^{m\times n}$. Let $f_k\in\mathcal F(\alpha,p,Q)$ be extended $Q$-periodically, let $j_k\in\N$ and let $U_k(y)=\xi y+\Phi_k(y)$ with $\Phi_k\in W^{1,p}_{\per}(j_kQ;\R^m)$. Suppose that
+\begin{equation}\label{eq:gradbound}
+ \sup_k\fint_{j_kQ}|\nabla U_k|^p\,dy\leq B<\infty.
+\end{equation}
+For every $\varepsilon>0$ there is $M_\varepsilon<\infty$ depending only on $m,n,\alpha,p,|\xi|,B$ and $\varepsilon$ such that for every $k$ there is a $\xi$-affine-periodic map $\widehat U_k\in W^{1,\infty}(j_kQ;\R^m)$ satisfying
+\begin{equation}\label{eq:replacementresult}
+ \|\nabla\widehat U_k\|_\infty\leq M_\varepsilon,\qquad
+ \fint_{j_kQ} f_k(y,\nabla\widehat U_k)\,dy
+ \leq \fint_{j_kQ} f_k(y,\nabla U_k)\,dy+\varepsilon.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Set $\varphi_k(x)=j_k^{-1}\Phi_k(j_kx)$ and subtract its mean on $\T$. Since $\xi+\nabla\varphi_k(x)=\nabla U_k(j_kx)$, \eqref{eq:gradbound}, periodic Poincar\'e and \eqref{eq:maximal} give
+\[
+ g_k:=\M(|\varphi_k|+|\nabla\varphi_k|),\qquad
+ \int_{\T}g_k^p\,dx\leq C_{m,n,p}(B+|\xi|^p).
+\]
+We select the truncation level by a dyadic averaging argument, as in
+\cite[proof of Theorem~2.5, equations~(2.24)--(2.27)]{DMS2008}.
+For any $H\in\N$, summing a geometric series at each point gives
+\[
+ \sum_{h=1}^H 2^{hp}|\{g_k>2^h\}|
+ \leq \frac{1}{1-2^{-p}}\int_{\T}g_k^p\,dx\leq C.
+\]
+Thus for each $k$ some $\lambda_k\in\{2,2^2,\ldots,2^H\}$ satisfies $\lambda_k^p|D_k|\leq C/H$, where $D_k=\{g_k>\lambda_k\}$. Put $\psi_k=T_{\lambda_k}\varphi_k$ and $\widehat U_k(y)=\xi y+j_k\psi_k(y/j_k)$. By \eqref{eq:truncation} the gradients in the rescaled energies agree off $D_k$. Nonnegativity and \eqref{eq:growth} therefore give
+\[
+ \fint_{j_kQ}\!\bigl[f_k(y,\nabla\widehat U_k)-f_k(y,\nabla U_k)\bigr]\,dy
+ \leq \int_{D_k} f_k(j_kx,\xi+\nabla\psi_k)\,dx
+ \leq C(1+|\xi|^p+\lambda_k^p)|D_k|\leq C/H.
+\]
+Choose $H$ so that $C/H\leq\varepsilon$. Then \eqref{eq:replacementresult} holds with $M_\varepsilon=|\xi|+C_{m,n}2^H$ for all periods $j_k$.
+\end{proof}
+
+\section{Uniform comparison on a class of Lipschitz maps}\label{sec:comparison}
+
+The number of unit tiles in a nearly optimal multicell may grow without bound. The following compactness observation allows one to use a single $\Gamma$-liminf error on all of them.
+
+\begin{lemma}[Uniform comparison for bounded Lipschitz maps]\label{lem:epiliminf}
+Fix $M<\infty$ and $x_0\in Q$. Let
+\[
+ K_M=\{u\in W^{1,\infty}(Q;\R^m):u(x_0)=0,\ \operatorname{Lip}(u)\leq M\},
+\]
+with the Lipschitz representative on $\overline Q$. Suppose $F_k\geq0$, $F_k\xrightarrow{\Gamma}F$ weakly in $W^{1,p}(Q)$ and $F$ is finite on $K_M$. Then there exists $\eta_k=\eta_k(M)\downarrow0$ such that, for every $u\in K_M$, one can choose $v\in K_M$ with
+\begin{equation}\label{eq:epi}
+ \|v-u\|_{L^\infty(Q)}\leq\eta_k,
+ \qquad F(v)\leq F_k(u)+\eta_k.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+$K_M$ is compact in $C^0(\overline Q)$ by Arzel\`a--Ascoli. Uniform convergence within this set entails weak $W^{1,p}$ convergence: gradients are bounded in $L^\infty$, and every weak cluster point has the distributional gradient of the uniform limit.
+
+Fix $\rho>0$. Suppose that for infinitely many indices $k$ there is $u_k\in K_M$ for which no $v\in K_M$ within $\rho$ in sup norm satisfies $F(v)\leq F_k(u_k)+\rho$. After extracting, $u_k\to u\in K_M$ uniformly and hence weakly in $W^{1,p}$. For large $k$, $u$ itself is within $\rho$ of $u_k$, so $F(u)>F_k(u_k)+\rho$. Taking a limsup on the right contradicts $F(u)\leq\liminf_k F_k(u_k)$. Thus the assertion holds for each fixed $\rho$ and all sufficiently large $k$. Apply it successively to $\rho=1,1/2,1/3,\ldots$ and choose a slowly decreasing piecewise-constant $\eta_k$ to obtain \eqref{eq:epi}. For the finitely many initial indices take $v=0$ and $\eta_k=\max\{1,M\sqrt n,F(0)\}$.
+\end{proof}
+
+In Theorem~\ref{thm:main} upper growth gives finiteness on $K_M$.
+Anchoring at $x_0$ leaves both energies unchanged.
+
+\section{Continuity of the homogenized integrands}\label{sec:continuity}
+
+\subsection{The lower bound}
+
+\begin{proposition}\label{prop:lower}
+Under the assumptions of Theorem~\ref{thm:main},
+\[
+ f_{\rm hom}(\xi)\leq\liminf_{k\to\infty}(f_k)_{\rm hom}(\xi)
+ \qquad\text{for each }\xi\in\R^{m\times n}.
+\]
+\end{proposition}
+
+\begin{proof}
+Select a subsequence, still indexed by $k$, such that
+\[
+ (f_k)_{\rm hom}(\xi)\longrightarrow h
+ :=\liminf_{k\to\infty}(f_k)_{\rm hom}(\xi).
+\]
+The values are uniformly finite because $c_1(f_k,\xi)\leq C(1+|\xi|^p)$. For each $k$ choose an integer $j_k$ and a $\xi$-affine-periodic $U_k$ on $j_kQ$ such that
+\begin{equation}\label{eq:nearlymin}
+ \frac1{j_k^n}\int_{j_kQ}f_k(y,\nabla U_k)\,dy
+ \leq (f_k)_{\rm hom}(\xi)+\frac1k.
+\end{equation}
+By coercivity, \eqref{eq:gradbound} holds with a bound depending only
+on the growth data and $\xi$. Fix $\varepsilon>0$.
+Lemma~\ref{lem:replacement} gives, for every $k$, a $\xi$-affine-periodic
+map $\widehat U_k$ with $|\nabla\widehat U_k|\leq M_\varepsilon$ and
+\[
+ \fint_{j_kQ}f_k(y,\nabla\widehat U_k)\,dy
+ \leq (f_k)_{\rm hom}(\xi)+1/k+\varepsilon .
+\]
+
+Fix $x_0\in Q$ as in Lemma~\ref{lem:epiliminf} and write the integer tiles as $a+Q$, $a\in\{0,\ldots,j_k-1\}^n$. Define
+\[
+ u_{k,a}(x)=\widehat U_k(a+x)-\widehat U_k(a+x_0),
+ \qquad x\in Q.
+\]
+Each $u_{k,a}\in K_{M_\varepsilon}$ has $F_k$-energy equal by periodicity
+to the $f_k$-energy of $\widehat U_k$ on $a+Q$.
+Lemma~\ref{lem:epiliminf} gives $v_{k,a}\in K_{M_\varepsilon}$ and a common
+$\eta_k\to0$ such that
+\begin{equation}\label{eq:tileepi}
+ \|v_{k,a}-u_{k,a}\|_\infty\leq\eta_k,
+ \qquad F(v_{k,a})\leq F_k(u_{k,a})+\eta_k.
+\end{equation}
+
+The comparison maps are joined to the original map in the collars shown in Figure~\ref{fig:tile-gluing}. For $0<\delta<1/8$, choose $\theta_\delta\in W^{1,\infty}(Q;[0,1])$ which vanishes where $\dist(x,\partial Q)<\delta$, equals one where $\dist(x,\partial Q)>2\delta$, and has $|\nabla \theta_\delta|\leq C_{m,n}/\delta$. On $a+Q$ set
+\begin{equation}\label{eq:tileglue}
+ \widetilde U_k(a+x)=\widehat U_k(a+x)
+ +\theta_\delta(x)\bigl(v_{k,a}(x)-u_{k,a}(x)\bigr).
+\end{equation}
+These maps agree with $\widehat U_k$ near every tile face and therefore glue in $W^{1,p}$. On the outer faces they inherit its $\xi$-affine periodicity. Away from the width-$2\delta$ boundary collar, $\nabla \widetilde U_k=\nabla v_{k,a}$. In the collar,
+\[
+ |\nabla \widetilde U_k|\leq C_{m,n}\bigl(M_\varepsilon+\eta_k/\delta\bigr).
+\]
+Since $f\geq0$, its uniform upper $p$-growth and \eqref{eq:tileepi} yield on each tile
+\begin{align}\label{eq:tilebound}
+ \int_{a+Q}f(y,\nabla \widetilde U_k)\,dy
+ &\leq F(v_{k,a})
+       +C_{M_\varepsilon}\delta
+       +C\delta(\eta_k/\delta)^p\notag\\
+ &\leq F_k(u_{k,a})+\eta_k
+       +C_{M_\varepsilon}\delta
+       +C\delta(\eta_k/\delta)^p.
+\end{align}
+The periodicity of $f$ is used in identifying the translated tile's target energy with $F(v_{k,a})$. Sum \eqref{eq:tilebound} over precisely $j_k^n$ tiles and divide by $j_k^n$. As $\widetilde U_k$ is admissible for $c_{j_k}(f,\xi)$,
+\begin{equation}\label{eq:lowerfinal}
+ f_{\rm hom}(\xi)
+ \leq h+\varepsilon+o(1)+\eta_k
+       +C_{M_\varepsilon}\delta
+       +C\delta(\eta_k/\delta)^p.
+\end{equation}
+With $M_\varepsilon$ fixed, let $k\to\infty$ and then $\delta\downarrow0$.
+Finally let $\varepsilon\downarrow0$.
+\end{proof}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Latex,font=\small,
+    line cap=round,line join=round,every node/.style={text=ink}]
+  \foreach \x in {0,3.8}{
+    \begin{scope}[xshift=\x cm]
+      \fill[black!14] (0,0) rectangle (3.8,3.8);
+      \fill[white] (.40,.40) rectangle (3.40,3.40);
+      \path[pattern=north east lines,pattern color=black!65]
+          (.40,.40) rectangle (3.40,3.40);
+      \fill[white] (.80,.80) rectangle (3.00,3.00);
+      \draw[slate,thin] (.40,.40) rectangle (3.40,3.40);
+      \draw[slate,thin] (.80,.80) rectangle (3.00,3.00);
+    \end{scope}
+  }
+  \draw[ink,semithick] (0,0) rectangle (7.60,3.80);
+  \draw[ink,thick] (3.80,0)--(3.80,3.80);
+  \node[align=center] at (1.90,1.90)
+    {$\nabla\widetilde U_k$\\[2pt]$=\nabla v_{k,a}$};
+  \node[align=center] at (5.70,1.90)
+    {$\nabla\widetilde U_k$\\[2pt]$=\nabla v_{k,a+e_i}$};
+  \node[anchor=south] at (3.80,4.22)
+    {$\widetilde U_k=\widehat U_k$ near the common face};
+  \draw[->,ink] (3.80,4.21)--(3.80,3.84);
+
+  \foreach \x/\y in {7.4/2.95,7.0/2.10,6.65/1.12}{
+    \fill[ink] (\x,\y) circle (1.25pt);
+    \draw[ink,thin] (\x,\y)--(8.08,\y);
+  }
+  \node[anchor=west] at (8.14,2.95) {$\theta_\delta=0$};
+  \node[anchor=west] at (8.14,2.10)
+    {$0\leq\theta_\delta\leq1,\quad |\nabla\theta_\delta|\leq C_{m,n}/\delta$};
+  \node[anchor=west] at (8.14,1.12) {$\theta_\delta=1$};
+  \draw[slate,thin] (0,-.18)--(.80,-.18);
+  \foreach \x in {0,.40,.80}
+    \draw[slate,thin] (\x,-.12)--(\x,-.24);
+  \node[anchor=north,inner sep=1pt] at (.20,-.26) {$\delta$};
+  \node[anchor=north,inner sep=1pt] at (.60,-.26) {$\delta$};
+  \node[anchor=north] at (1.90,-.16) {$a+Q$};
+  \node[anchor=north] at (5.70,-.16) {$a+e_i+Q$};
+\end{tikzpicture}
+\caption{The gluing in \eqref{eq:tileglue} on two adjacent unit tiles. On the gray band both maps agree with $\widehat U_k$, so their traces match across the common face. The cutoff varies only in the hatched band. In each white interior the gradient agrees with that of the corresponding comparison map.}
+\label{fig:tile-gluing}
+\end{figure}
+
+\subsection{Boundary modification and the upper bound}
+
+The upper bound uses only a \emph{fixed} supercell. The boundary modification below is the standard recovery-sequence construction of \cite[Proposition~11.7]{BD1998}, recalled in \cite[Remark~2.2(vi)]{BB2009}. We give the proof to specify how the width of the boundary layer is chosen.
+
+\begin{lemma}[Fixed-tile boundary modification]\label{lem:boundary}
+Let $u\in W^{1,p}(Q;\R^m)$, and let $w_k\rightharpoonup u$ in $W^{1,p}(Q)$ be a recovery sequence with $\limsup_k F_k(w_k)\leq F(u)$. For every $\sigma>0$ there are $\widetilde w_k\in W^{1,p}(Q;\R^m)$ with $\widetilde w_k\rightharpoonup u$ in $W^{1,p}(Q;\R^m)$, agreeing with $u$ in a neighborhood of $\partial Q$, such that
+\[
+ \limsup_{k\to\infty} F_k(\widetilde w_k)\leq F(u)+\sigma.
+\]
+The neighborhood may depend on $\sigma$ but not on $k$.
+\end{lemma}
+
+\begin{proof}
+Weak $W^{1,p}$ convergence and compact embedding imply $w_k\to u$ strongly in $L^p(Q)$. For all sufficiently large $k$ we have $F_k(w_k)\leq F(u)+1$.
+By coercivity,
+\[
+ \int_Q(1+|\nabla w_k|^p)\,dx
+ \leq 1+\frac{F(u)+1+\alpha_2}{\alpha_1}=:C_u .
+\]
+This bound is independent of the collar width and of the number of shells.
+For the finitely many earlier indices take $\widetilde w_k=u$.
+ For $\rho>0$ let $C_\rho=\{x\in Q:\dist(x,\partial Q)<\rho\}$. Choose $\rho$ sufficiently small that
+\begin{equation}\label{eq:collaru}
+ \int_{C_\rho}(1+|\nabla u|^p)\,dx
+\end{equation}
+is as small as needed. Divide the inner half $C_\rho\setminus C_{\rho/2}$ into $N$ shells according to the distance to $\partial Q$. For every sufficiently large $k$, one of these shells, say $S_{k}$, satisfies
+\begin{equation}\label{eq:shell}
+ \int_{S_k}(1+|\nabla w_k|^p)\,dx
+ \leq\frac1N\int_{C_\rho}(1+|\nabla w_k|^p)\,dx
+ \leq\frac{C_u}{N}.
+\end{equation}
+If $S_k=\{a_k<\dist(x,\partial Q)<b_k\}$, choose a Lipschitz cutoff $\tau_k$ which equals zero for $\dist(x,\partial Q)\leq a_k$, equals one for $\dist(x,\partial Q)\geq b_k$, and satisfies $|\nabla \tau_k|\leq C N/\rho$. Since $a_k\geq\rho/2$, this leaves a fixed neighborhood of $\partial Q$ unchanged. Put
+\[
+ \widetilde w_k=u+\tau_k(w_k-u).
+\]
+It equals $u$ near $\partial Q$ and $w_k$ beyond $C_\rho$. On the transition shell its gradient is bounded by
+\[
+ |\nabla \widetilde w_k|\leq |\nabla u|+|\nabla w_k|+\frac{CN}{\rho}|w_k-u|.
+\]
+For fixed $\rho$ and $N$, the construction and this estimate give
+\[
+ \|\widetilde w_k-u\|_{L^p(Q)}
+ \leq\|w_k-u\|_{L^p(Q)}\longrightarrow0,
+ \qquad
+ \sup_k\|\nabla\widetilde w_k\|_{L^p(Q)}<\infty.
+\]
+Hence $\widetilde w_k\rightharpoonup u$ in $W^{1,p}(Q;\R^m)$.
+Because $f_k\geq0$, its upper growth bound, \eqref{eq:shell}, and the strong $L^p$ convergence give
+\[
+ \limsup_k F_k(\widetilde w_k)
+ \leq F(u)
+  +C\int_{C_\rho}(1+|\nabla u|^p)\,dx
+  +C\frac{C_u}{N}.
+\]
+Here $N$ and $\rho$ are fixed before $k\to\infty$, so the cutoff term $(N/\rho)^p\|w_k-u\|_p^p$ vanishes. First make \eqref{eq:collaru} small by choosing $\rho$, then choose $N$ large, and obtain the prescribed $\sigma$.
+\end{proof}
+
+\begin{proposition}[Fixed-supercell convergence]\label{prop:fixed}
+Under the hypotheses of Theorem~\ref{thm:main}, for each fixed $j\in\mathbb N$ and $\xi\in\R^{m\times n}$,
+\[
+ c_j(f_k,\xi)\longrightarrow c_j(f,\xi).
+\]
+\end{proposition}
+
+\begin{proof}
+For the upper bound, fix $\sigma>0$ and a $\xi$-affine-periodic $U$ on $jQ$ with normalized $f$-energy at most $c_j(f,\xi)+\sigma$. There are only $j^n$ unit tiles. On each tile, translate the restriction of $U$ to $Q$, take a $\Gamma$-recovery sequence, and apply Lemma~\ref{lem:boundary} with error $\sigma$ per tile. All modified maps agree with $U$ near tile faces, so they glue to a $\xi$-affine-periodic competitor on $jQ$. Exact unit periodicity identifies the energies of the translated tile problems with $F_k$ and $F$. After division by $j^n$, the total modification error is at most $\sigma$. Therefore
+\[
+ \limsup_k c_j(f_k,\xi)\leq c_j(f,\xi)+2\sigma.
+\]
+Let $\sigma\downarrow0$.
+
+For the lower bound, first pass to a subsequence realizing $\liminf_k c_j(f_k,\xi)$. Take almost minimizers $U_k=\xi x+\Phi_k$ on this \emph{fixed} $jQ$, normalize the mean of $\Phi_k$, and use coercivity and periodic Poincar\'e to extract $U_k\rightharpoonup U$ in $W^{1,p}(jQ)$. The affine-periodic trace condition is weakly closed. On each of the finitely many translated unit tiles, the $\Gamma$-liminf inequality applies to the pulled-back restrictions. Summing the finitely many inequalities gives
+\[
+ c_j(f,\xi)
+ \leq \frac1{j^n}\int_{jQ}f(x,\nabla U)\,dx
+ \leq\liminf_k c_j(f_k,\xi).
+\]
+This completes the proof.
+\end{proof}
+
+For $j=1$ and a homogeneous limit, convergence of cell values follows by the argument of \cite[(5.2) and Remark~5.3]{BB2009}, which also applies to nonconvex constituents. Proposition~\ref{prop:lower} is the additional step needed to pass through the infimum over all $j$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Proposition~\ref{prop:lower} proves the lower bound for $(f_k)_{\rm hom}(\xi)$. For every fixed $j$, Proposition~\ref{prop:fixed} gives
+\[
+ \limsup_k (f_k)_{\rm hom}(\xi)
+ \leq\lim_{k\to\infty}c_j(f_k,\xi)=c_j(f,\xi).
+\]
+Take the infimum in $j$. The fixed-supercell assertion is Proposition~\ref{prop:fixed}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:homogeneous}]
+It remains only to identify $(W^*)_{\rm hom}$. Fix $\varphi\in W^{1,p}_{\per}(jQ;\R^m)$ and extend it periodically. The maps $u_\ell(x)=\xi x+(j\ell)^{-1}\varphi(j\ell x)$ converge weakly to $x\mapsto\xi x$ in $W^{1,p}(Q;\R^m)$. Exact tiling gives their $W^*$-energy as $j^{-n}\int_{jQ}W^*(\xi+\nabla\varphi)$. By the metric formulation on $Q$ in Section~\ref{sec:notation}, the limit functional is sequentially weakly lower semicontinuous. Hence
+\[
+ W^*(\xi)\leq\frac1{j^n}\int_{jQ}W^*(\xi+\nabla \varphi).
+\]
+The constant competitor gives the opposite bound. Thus $c_j(W^*,\xi)=(W^*)_{\rm hom}(\xi)=W^*(\xi)$, and Theorem~\ref{thm:main} applies.
+\end{proof}
+
+
+\section{Local \texorpdfstring{$G$}{G}-closure without convexity}\label{sec:gclosure}
+
+Fix $N\geq1$ constituents $W^{(1)},\ldots,W^{(N)}\in\mathcal{F}(\alpha,p)$. Set
+\[
+ \mathcal X(\Omega):=\Bigl\{\chi=(\chi^{(1)},\ldots,\chi^{(N)})
+ \in L^\infty(\Omega;\{0,1\}^N):\sum_{i=1}^N\chi^{(i)}=1
+ \text{ a.e.}\Bigr\},
+\]
+and, for $\chi\in\mathcal X(\Omega)$,
+\[
+ W_\chi(x,\xi)=\sum_{i=1}^N\chi^{(i)}(x)W^{(i)}(\xi),
+ \qquad F_\chi(u;A)=\int_A W_\chi(x,\nabla u(x))\,dx,
+ \quad A\in\mathcal O(\Omega).
+\]
+We say that $W^*\in\mathcal F(\alpha,p,\Omega)$ is the \emph{effective energy density} of $\{\chi_k\}$ if
+\begin{equation}\label{eq:effective-local}
+ F_{\chi_k}(\cdot;A)\xrightarrow{\Gamma}F^*(\cdot;A),
+ \qquad F^*(u;A):=\int_AW^*(x,\nabla u)\,dx,
+ \quad\text{for every }A\in\mathcal O(\Omega).
+\end{equation}
+Here $\Gamma$-convergence is taken in weak $W^{1,p}(A;\R^m)$, and
+\eqref{eq:effective-local} holds along the same sequence for all $A$,
+including $\Omega$. Testing on open sets with affine maps and using
+continuity in $\xi$ determines the density up to a single null set in $x$,
+independent of $\xi$.
+
+\medskip
+\noindent\textbf{The choice of representative.}
+Definition~3.1 of \cite{BB2009} specifies the $\Gamma$-limit on $\Omega$.
+The restriction assertion in \cite[Remark~2.2(iii)]{BB2009} requires
+a qualification. An arbitrary density representing that functional on
+$\Omega$ need not represent the limits on its open subsets. For the
+restriction and blow-up arguments of \cite[Lemma~3.4 and Theorem~3.5]{BB2009}
+we therefore require \eqref{eq:effective-local}. The relation between the
+two definitions for homogeneous densities on $Q$ is given in
+Corollary~\ref{cor:homogeneous-realization} below.
+
+For example, take $W^{(1)}(\xi)=|\xi|^p$, $W^{(2)}(\xi)=|\xi|^p+1$
+and choose partitions on $Q$ such that
+$\chi_k^{(2)}\overset{*}{\rightharpoonup}x_1$.
+One can take $\chi_k^{(2)}(x)=\mathbf1_{\{\langle kx_1\rangle<x_1\}}$:
+on each interval $(r/k,(r+1)/k)$ the fraction of the interval selected
+lies between $r/k$ and $(r+1)/k$. For every open $A\subseteq Q$,
+the phase contribution tends to $\int_A x_1\,dx$, and weak lower
+semicontinuity and constant recovery give the localized density
+$|\xi|^p+x_1$. On $Q$ the same functional is represented by
+$|\xi|^p+1/2$. On $A=(0,1/2)\times(0,1)^{n-1}$ the two additive
+contributions are $1/8$ and $1/4$, respectively.
+Moreover, for fractions $(1-t,t)$ every periodic mixture of these
+constituents has homogenized density $|\xi|^p+t$ by Jensen's inequality.
+Thus only the localized representative in this example satisfies
+the pointwise condition for the prescribed fractions.
+
+For a constant fraction vector $\theta\in[0,1]^N$ with $\sum_i\theta^{(i)}=1$, let $\mathcal G_\theta(\Omega)$ be the set of all $W^*\in\mathcal{F}(\alpha,p)$ for which there are $\chi_k\in\mathcal X(\Omega)$ satisfying $\chi_k\stackrel{*}{\rightharpoonup}\theta$ in $L^\infty$ and
+\begin{equation}\label{eq:gclosure-Gamma}
+ F_{\chi_k}(\cdot;A)
+ \xrightarrow{\Gamma}\left[u\mapsto\int_A W^*(\nabla u)\,dx\right]
+ \quad\text{for every }A\in\mathcal O(\Omega).
+\end{equation}
+This set is independent of the nonempty bounded open set $\Omega$. To see this, let $\Omega'$ be another such set, choose $a,\rho$ with $\rho>0$ and $a+\rho\overline{\Omega'}\subset\Omega$, and set $\widetilde\chi_k(y)=\chi_k(a+\rho y)$. The weak-star limit remains $\theta$. For every $A\in\mathcal O(\Omega')$, the change of variables $x=a+\rho y$ and $v(a+\rho y)=\rho u(y)$ is a weak-$W^{1,p}$ homeomorphism, preserves gradients, and multiplies the energies by $\rho^n$. Applying \eqref{eq:gclosure-Gamma} on $a+\rho A$ gives the required limit on $A$. Interchanging the domains proves equality of the classes. This is the argument of \cite[Lemma~3.4]{BB2009}, with its localization hypothesis explicit. Write the class as $\mathcal G_\theta$.
+
+For $\chi\in\mathcal X(Q)$, extend $\chi$ $Q$-periodically and denote by $(W_\chi)_{\rm hom}$ its multicell homogenized density. Define
+\begin{align}
+ P_\theta&:=\Bigl\{(W_\chi)_{\rm hom}:\chi\in\mathcal X(Q),
+                   \int_Q\chi(x)\,dx=\theta\Bigr\},\label{eq:gclosure-P}\\
+ G_\theta&:=\Bigl\{W\in\mathcal{F}(\alpha,p):\text{there are }W_k\in P_\theta
+                  \text{ with }W_k(\xi)\to W(\xi)
+                  \text{ for every }\xi\in\R^{m\times n}\Bigr\}.
+                  \label{eq:gclosure-G}
+\end{align}
+As $|Q|=1$, the integral in \eqref{eq:gclosure-P} is the vector of volume fractions. The notation follows \cite[Sections~3 and~5]{BB2009}, with effective densities understood throughout in the localized sense \eqref{eq:effective-local}. Periodic homogenization on every open set gives $P_\theta\subset\mathcal G_\theta$, and $P_\theta$ can be strictly contained in $G_\theta$ \cite[Example~5.2]{BB2009}.
+
+Every density in $G_\theta$ is quasiconvex. Indeed, periodic homogenization makes each $W_k\in P_\theta$ quasiconvex. If $W_k\to W$ pointwise with $W\in G_\theta$, then for every $\xi\in\R^{m\times n}$ and $\varphi\in W^{1,\infty}_0(Q;\R^m)$,
+\[
+ W(\xi)=\lim_{k\to\infty}W_k(\xi)
+ \leq\lim_{k\to\infty}\int_Q W_k(\xi+\nabla\varphi)\,dx
+ =\int_Q W(\xi+\nabla\varphi)\,dx.
+\]
+The last equality follows from dominated convergence and the common upper $p$-growth bound. This proves quasiconvexity and justifies its use for members of $G_\theta$ in the stability and localization arguments below.
+
+We use the exact-fraction construction of \cite[Lemma~3.2]{BB2009}
+after periodization. The truncation in Lemma~\ref{lem:replacement}
+controls the resulting change in energy uniformly in the period.
+
+\begin{lemma}[Stability under changes of phase]\label{lem:phase-stability}
+Fix $\xi\in\R^{m\times n}$ and $0<\varepsilon\leq1$. There is
+$M_\varepsilon$ depending only on $m,n,\alpha,p,|\xi|$ and $\varepsilon$
+such that for $\chi,\widetilde\chi\in\mathcal X(Q)$ and
+$E=\{\chi\ne\widetilde\chi\}\subset Q$,
+\begin{equation}\label{eq:gclosure-stability}
+ \sup_{j\in\N}
+ \big|c_j(W_\chi,\xi)-c_j(W_{\widetilde\chi},\xi)\big|
+ \leq\varepsilon+\alpha_3(1+M_\varepsilon^p)|E|.
+\end{equation}
+The same bound holds for
+$|(W_\chi)_{\rm hom}(\xi)-(W_{\widetilde\chi})_{\rm hom}(\xi)|$.
+\end{lemma}
+
+\begin{proof}
+Fix $j$ and choose a $\xi$-affine-periodic competitor on $jQ$ with
+mean $W_\chi$-energy at most $c_j(W_\chi,\xi)+\varepsilon/2$.
+The affine test map and coercivity bound the mean $p$-th power of its
+gradient by $(\alpha_3(1+|\xi|^p)+1+\alpha_2)/\alpha_1$.
+Lemma~\ref{lem:replacement} with tolerance $\varepsilon/2$ gives a
+competitor $U$ with $\|\nabla U\|_\infty\leq M_\varepsilon$ and mean
+energy at most $c_j(W_\chi,\xi)+\varepsilon$.
+The periodic copies of $E$ occupy a fraction $|E|$ of $jQ$.
+By nonnegativity and the upper growth bound,
+\[
+ c_j(W_{\widetilde\chi},\xi)
+ \leq \fint_{jQ} W_{\widetilde\chi}(x,\nabla U)\,dx
+ \leq c_j(W_\chi,\xi)+\varepsilon+\alpha_3(1+M_\varepsilon^p)|E|.
+\]
+Interchanging the partitions gives \eqref{eq:gclosure-stability}.
+Taking the infimum in $j$ in each of the two one-sided inequalities
+proves the assertion for the homogenized densities.
+\end{proof}
+
+We recall and slightly restate our main result.
+\begin{restate}
+For the fixed constituents $W^{(1)},\ldots,W^{(N)}\in\mathcal{F}(\alpha,p)$,
+\begin{equation}\label{eq:gclosure-equality}
+ \mathcal G_\theta=G_\theta
+ \qquad\text{for every constant fraction vector }\theta\in[0,1]^N,
+ \quad\sum_i\theta^{(i)}=1.
+\end{equation}
+Consequently, if $\Omega\subset\R^n$ is nonempty, bounded and open, $\theta\in L^\infty(\Omega;[0,1]^N)$ with $\sum_i\theta^{(i)}=1$ almost everywhere, and $W^*\in\mathcal{F}(\alpha,p,\Omega)$, the following conditions are equivalent.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.4em]
+\item There are $\chi_k\in\mathcal X(\Omega)$ with $\chi_k\stackrel{*}{\rightharpoonup}\theta$ and
+\[
+ F_{\chi_k}(\cdot;A)\xrightarrow{\Gamma}
+ \left[u\mapsto\int_A W^*(x,\nabla u)\,dx\right]
+ \quad\text{for every }A\in\mathcal O(\Omega).
+\]
+\item $W^*(x,\cdot)\in G_{\theta(x)}$ for almost every $x\in\Omega$.
+\end{enumerate}
+\end{restate}
+
+We isolate the diagonal argument used in the proof. A rational cube
+is an axis-parallel cube with rational vertices.
+
+\begin{lemma}[Simultaneous diagonalization]\label{lem:diagonal}
+Let $\Omega$ be bounded and open and let $\mathcal C$ be a nonempty
+countable family of open cubes in $\Omega$. In particular, we allow
+$\Omega=Q$ and $\mathcal C=\{Q\}$. Suppose that
+$\chi_{\ell,j}\in\mathcal X(\Omega)$ and that
+\[
+ \chi_{\ell,j}\overset{*}{\rightharpoonup}\theta_\ell
+ \overset{*}{\rightharpoonup}\theta
+ \quad\text{in }L^\infty(\Omega;\R^N),
+ \qquad
+ F_{\chi_{\ell,j}}(\cdot;C)\xrightarrow{\Gamma}I_\ell^C
+ \xrightarrow{\Gamma}I^C
+ \quad(C\in\mathcal C),
+\]
+where the first limits are taken as $j\to\infty$ for fixed $\ell$ and the
+second as $\ell\to\infty$. Let $I_\ell^C,I^C$ be gradient integrals with
+densities in $\mathcal F(\alpha,p,C)$. There are strictly increasing
+integers $j(\ell)$ such that $\chi_\ell:=\chi_{\ell,j(\ell)}$
+converges weak-star to $\theta$ and
+$F_{\chi_\ell}(\cdot;C)\xrightarrow{\Gamma}I^C$ for every $C\in\mathcal C$.
+If $\mathcal C$ contains every rational cube compactly contained in
+$\Omega$ and $I^C=F^*(\cdot;C)$ for a common density
+$W^*\in\mathcal F(\alpha,p,\Omega)$, then \eqref{eq:effective-local}
+holds for $\chi_\ell$.
+\end{lemma}
+
+\begin{proof}
+On each $C$ use strong $L^p$ convergence, extending the functionals by
+$+\infty$ off $W^{1,p}$ as in Section~\ref{sec:notation}. We may work on
+$X_C:=\{u\in L^p(C;\R^m):\int_C u\,dx=0\}$. Subtracting the mean is
+continuous and preserves every energy, so it gives the restricted
+recovery sequences. Conversely, subtract the means in the liminf
+inequality and add the limit map's mean to the restricted recovery sequences.
+
+Replacing each term $H_k$ of a sequence on $X_C$ by its lower
+semicontinuous envelope $\overline H_k$ preserves $\Gamma$-limits.
+Indeed, $\overline H_k\leq H_k$ and, whenever $\overline H_k(u_k)<\infty$,
+there is $v_k$ with $\|v_k-u_k\|_p<1/k$ and
+$H_k(v_k)\leq\overline H_k(u_k)+1/k$. The limits $I_\ell^C,I^C$ are
+already lower semicontinuous. All these functionals share the lower
+semicontinuous minorant $\alpha_1\|\nabla u\|_p^p-\alpha_2|C|$, extended
+by $+\infty$ off $W^{1,p}$, whose sublevels are compact in $X_C$ by
+Poincar\'e's inequality and Rellich compactness.
+
+For a lower semicontinuous functional $H$ in this equicoercive family set
+\[
+ T_q H(v):=\inf_{u\in X_C}\{H(u)+q\|u-v\|_p\},\qquad q\in\N.
+\]
+On this family $\Gamma$-convergence is metrizable
+\cite[Theorem~10.22]{DalMaso1993}. For our metric $d_C$ we use the product
+metric on the values $T_qH(v)$ for all $q\in\N$ and $v$ in a countable
+dense subset of $X_C$. Indeed, if $H_k\xrightarrow{\Gamma}H$
+in this family, equicoercivity gives convergence of the perturbed minima.
+Conversely, convergence of these values extends to every $v$ by the common
+Lipschitz bound $q$. For $v_k\to v$ we have
+$H_k(v_k)\geq T_q H_k(v_k)\to T_q H(v)$. Now $T_q H(v)\uparrow H(v)$ by
+lower semicontinuity, giving the liminf inequality. If
+$H(v)<\infty$, minimizers for $T_q H_k(v)$ with $q=q(k)\to\infty$ so
+slowly that $|T_q H_k(v)-T_q H(v)|\to0$ converge to $v$ by nonnegativity
+and give recovery.
+
+Enumerate the cubes as $C_s$, repeating them if necessary, and take a
+dense sequence $\varphi_s$ in $L^1(\Omega;\R^N)$. Set $j(0)=0$ and choose
+$j(\ell)>j(\ell-1)$ so that for $s\leq\ell$,
+\[
+ d_{C_s}\bigl(\overline{F_{\chi_\ell}(\cdot;C_s)},I_\ell^{C_s}\bigr)
+ +\left|\int_\Omega(\chi_\ell-\theta_\ell)\cdot\varphi_s\,dx\right|
+ <1/\ell.
+\]
+The triangle inequality and the preceding equivalences give convergence
+on each cube. Density and uniform boundedness give the weak-star limit.
+
+Under the last hypotheses, every subsequence admits, by localized
+compactness, a further subsequence with limit density $f$. Testing on rational cubes
+with $u(x)=\xi x$ gives $\int_C f(x,\xi)\,dx=\int_C W^*(x,\xi)\,dx$.
+Lebesgue differentiation for rational matrices and continuity in $\xi$
+identify the densities for every $x$ outside a single null set in $\Omega$ and every $\xi$. The subsequence criterion
+on smooth subdomains and the exhaustion argument of
+Section~\ref{sec:notation} give \eqref{eq:effective-local}.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gclosure}]
+We first prove the class identity \eqref{eq:gclosure-equality}.
+For the local equivalence we adapt the blow-up and reconstruction
+arguments of \cite[Theorem~3.5]{BB2009}.
+
+\medskip
+\noindent\textbf{Step 1. Periodization of a homogeneous realization
+($\mathcal G_\theta\subset G_\theta$).}
+Let $W^*\in\mathcal G_\theta$. By domain independence it has a realizing
+sequence $\chi_k\in\mathcal X(Q)$. Extend these partitions periodically.
+Corollary~\ref{cor:homogeneous} applied to the original sequence gives
+\[
+ (W_{\chi_k})_{\rm hom}(\xi)\longrightarrow W^*(\xi)
+ \qquad\text{for every }\xi\in\R^{m\times n}.
+\]
+Now put $\theta_k=\int_Q\chi_k\,dx$. Since $\theta_k\to\theta$,
+we can correct the fractions by changing phases on a set of vanishing
+measure. Indeed, remove the excess volume from each overrepresented
+phase and distribute it among the remaining phases according to their
+deficits. Nonatomicity of Lebesgue measure gives partitions
+$\widetilde\chi_k\in\mathcal X(Q)$ satisfying
+\begin{equation}\label{eq:gclosure-change-set}
+ \int_Q\widetilde\chi_k\,dx=\theta,\qquad
+ |\{\widetilde\chi_k\ne\chi_k\}|=
+ \frac12\sum_{i=1}^N|\theta_k^{(i)}-\theta^{(i)}|\longrightarrow0.
+\end{equation}
+By Lemma~\ref{lem:phase-stability}, letting first $k\to\infty$ and then
+$\varepsilon\downarrow0$, we obtain
+\begin{equation}\label{eq:gclosure-commutation}
+ (W_{\widetilde\chi_k})_{\rm hom}(\xi)
+ \longrightarrow W^*(\xi)
+ \qquad\text{for every }\xi\in\R^{m\times n}.
+\end{equation}
+Each density on the left belongs to $P_\theta$, hence $W^*\in G_\theta$.
+This argument uses only the $\Gamma$-limit on $Q$ of the original sequence.
+
+\medskip
+\noindent\textbf{Step 2. Realization of a pointwise limit
+($G_\theta\subset\mathcal G_\theta$).}
+Let $V_\ell\in P_\theta$ converge pointwise to $V\in G_\theta$.
+Choose $Q$-periodic partitions $\eta_\ell$ with
+$\int_Q\eta_\ell\,dx=\theta$ and $V_\ell=(W_{\eta_\ell})_{\rm hom}$.
+Set $\chi_{\ell,j}(x)=\eta_\ell(jx)$. For fixed $\ell$, these partitions
+converge weak-star to $\theta$ as $j\to\infty$.
+By periodic homogenization \cite[Theorem~2.5]{BB2009}, on every rational cube
+$C\Subset Q$ we have
+\[
+ F_{\chi_{\ell,j}}(\cdot;C)\xrightarrow{\Gamma}
+ \left[u\mapsto\int_C V_\ell(\nabla u)\,dx\right].
+\]
+The densities $V_\ell$ are quasiconvex and satisfy the common growth bounds.
+By the pointwise stability result in Section~\ref{sec:notation}, the
+functionals on the right $\Gamma$-converge as $\ell\to\infty$ to the
+corresponding functional of $V$.
+Lemma~\ref{lem:diagonal} now gives a single sequence realizing $V$ on every
+open subset of $Q$ with weak-star fraction limit $\theta$. In fact, each
+partition in the diagonal sequence has exact fractions, since $j(\ell)$
+is an integer. This proves \eqref{eq:gclosure-equality}.
+
+\medskip
+\noindent\textbf{Step 3. Blow-up at a Lebesgue point
+\textup{(i)}$\Rightarrow$\textup{(ii)}.}
+Assume \textup{(i)}. The localized integral limit has quasiconvex
+density $W^*(x,\cdot)$ for almost every $x$ by weak lower semicontinuity.
+Fix a Lebesgue point $x_0$ of $\theta$ outside the exceptional set
+of \cite[Lemma~2.3]{BB2009} for $W^*$ and the null set where the growth
+or continuity hypotheses may fail. Take $\rho_\ell\downarrow0$ with
+$x_0+\rho_\ell Q\Subset\Omega$ and put
+\[
+ \chi_{\ell,j}(y)=\chi_j(x_0+\rho_\ell y),\qquad
+ \theta_\ell(y)=\theta(x_0+\rho_\ell y),\qquad
+ f_\ell(y,\xi)=W^*(x_0+\rho_\ell y,\xi).
+\]
+For each $\ell$, a change of variables in \textup{(i)} gives
+$\chi_{\ell,j}\overset{*}{\rightharpoonup}\theta_\ell$ and
+\[
+ F_{\chi_{\ell,j}}(\cdot;Q)\xrightarrow{\Gamma}
+ \left[u\mapsto\int_Q f_\ell(y,\nabla u)\,dy\right]
+ \quad\text{as }j\to\infty .
+\]
+The freezing lemma just cited gives the $\Gamma$-limit of the right-hand
+side as $\ell\to\infty$, with density $W^*(x_0,\cdot)$.
+Also $\theta_\ell\to\theta(x_0)$ in $L^1(Q)$ and weak-star in $L^\infty(Q)$
+by uniform boundedness. Apply Lemma~\ref{lem:diagonal} with
+$\mathcal C=\{Q\}$. The resulting whole-cube realization and the argument
+of Step~1 give $W^*(x_0,\cdot)\in G_{\theta(x_0)}$.
+
+\medskip
+\noindent\textbf{Step 4. Reconstruction
+\textup{(ii)}$\Rightarrow$\textup{(i)}.}
+Assume \textup{(ii)}. By Lusin's and Scorza--Dragoni's theorems and
+inner regularity, choose compact sets $K_\ell\Subset\Omega$ with
+$|\Omega\setminus K_\ell|\to0$ on which \textup{(ii)} holds everywhere,
+$\theta$ is continuous and $W^*$ is jointly continuous on
+$K_\ell\times\{\xi:|\xi|\leq\ell\}$. Select the open cubes $B_{\ell,r}$
+of a finite grid meeting $K_\ell$, and take
+$x_{\ell,r}\in B_{\ell,r}\cap K_\ell$. Choose the mesh so small that their
+closures lie in $\Omega$ and the oscillations of $\theta$ and
+$W^*(\cdot,\xi)$ on each $B_{\ell,r}\cap K_\ell$ are at most $1/\ell$,
+uniformly for $|\xi|\leq\ell$. Grid faces have zero measure.
+
+Write $U_\ell=\bigcup_r B_{\ell,r}$ and denote by $\mathcal Q W^{(1)}$
+the quasiconvex envelope of the first constituent. Put
+\[
+ \theta_\ell(x)=
+ \begin{cases}
+ \theta(x_{\ell,r}),&x\in B_{\ell,r},\\
+ (1,0,\ldots,0),&x\notin U_\ell,
+ \end{cases}
+ \qquad
+ V_\ell(x,\xi)=
+ \begin{cases}
+ W^*(x_{\ell,r},\xi),&x\in B_{\ell,r},\\
+ \mathcal QW^{(1)}(\xi),&x\notin U_\ell.
+ \end{cases}
+\]
+The densities $V_\ell$ are quasiconvex in the matrix variable and satisfy
+the common growth bounds. The estimates on $K_\ell$ and upper growth
+on its complement give
+\begin{equation}\label{eq:local-approximation}
+ \|\theta_\ell-\theta\|_{L^1(\Omega)}\to0,
+ \qquad
+ \int_\Omega\sup_{|\xi|\leq R}|V_\ell(x,\xi)-W^*(x,\xi)|\,dx\to0
+ \quad(R<\infty).
+\end{equation}
+By a diagonal extraction over integer $R$, the convergence
+$V_\ell(x,\cdot)\to W^*(x,\cdot)$ is locally uniform in the matrix
+for every $x$ outside a single null set in $\Omega$.
+The stability result in Section~\ref{sec:notation} gives convergence of
+the corresponding integral functionals on every open subset, and
+$\theta_\ell\overset{*}{\rightharpoonup}\theta$ in $L^\infty$.
+
+For fixed $\ell$, \eqref{eq:gclosure-equality} and domain independence
+supply a local realization on each $B_{\ell,r}$ with the indicated
+constant fractions and density. Combine these finitely many sequences
+into partitions $\chi_{\ell,j}$ and take the pure first phase on
+$\Omega\setminus U_\ell$. Then
+$\chi_{\ell,j}\overset{*}{\rightharpoonup}\theta_\ell$ as $j\to\infty$.
+Every localized subsequential limit has density $V_\ell$ in the selected
+cubes and in the interior of their complement, where relaxation gives
+$\mathcal QW^{(1)}$. These regions cover $\Omega$ up to finitely many
+cube faces. The localized subsequence criterion of Section~\ref{sec:notation}
+therefore gives convergence for the full sequence in $j$.
+Finally apply Lemma~\ref{lem:diagonal} to all rational cubes compactly
+contained in $\Omega$. This yields \textup{(i)}.
+\end{proof}
+
+\begin{corollary}[Homogeneous realizations on the unit cube]\label{cor:homogeneous-realization}
+Fix a constant fraction vector $\theta$ and $W^*\in\mathcal F(\alpha,p)$.
+Then $W^*\in\mathcal G_\theta$ if and only if there are partitions
+$\chi_k\in\mathcal X(Q)$ with $\chi_k\overset{*}{\rightharpoonup}\theta$
+in $L^\infty(Q;\R^N)$ such that
+\[
+ F_{\chi_k}(\cdot;Q)\xrightarrow{\Gamma}
+ \left[u\mapsto\int_Q W^*(\nabla u)\,dx\right].
+\]
+\end{corollary}
+\begin{proof}
+A localized realization gives the displayed convergence by taking $A=Q$.
+Conversely, Corollary~\ref{cor:homogeneous} gives
+$(W_{\chi_k})_{\rm hom}\to W^*$ pointwise. Correcting the fractions
+as in \eqref{eq:gclosure-change-set} and applying
+Lemma~\ref{lem:phase-stability} gives \eqref{eq:gclosure-commutation},
+so $W^*\in G_\theta$. Step~2 of the proof of Theorem~\ref{thm:gclosure}
+then gives a localized realization, possibly by a different sequence.
+\end{proof}
+
+\section{Uniform finite-supercell approximation}\label{sec:finite}
+
+The infimum in \eqref{eq:hom} is a limit along the full sequence of integer periods.
+With the normalization
+\[
+ b(\xi):=\max\{1,|\xi|^p\},
+\]
+the convergence is uniform both in the density and in the matrix.
+
+\begin{corollary}[Uniform approximation by large supercells]\label{cor:uniform}
+For every fixed choice of $\alpha,p,m,n$ with
+$\mathcal F(\alpha,p,Q)\ne\varnothing$, we have
+\begin{equation}\label{eq:uniformJ}
+ \lim_{L\to\infty}
+ \sup_{\substack{f\in\mathcal F(\alpha,p,Q)\\ \xi\in\R^{m\times n}}}
+ \frac{c_L(f,\xi)-f_{\rm hom}(\xi)}{b(\xi)}=0.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Given $f$ and $\xi$, put $t=b(\xi)^{1/p}$ and
+$g(x,A)=t^{-p}f(x,\xi+tA)$. Since $t\geq1$ and $|\xi/t|\leq1$,
+all these densities belong to $\mathcal F(\beta,p,Q)$ with
+\[
+ \beta=\bigl(2^{1-p}\alpha_1,\alpha_1+\alpha_2,(1+2^{p-1})\alpha_3\bigr).
+\]
+Multiplication of the periodic corrector by $t$ gives
+\[
+ c_j(g,0)=\frac{c_j(f,\xi)}{b(\xi)}
+ \quad\text{for every }j\in\N,\qquad
+ g_{\rm hom}(0)=\frac{f_{\rm hom}(\xi)}{b(\xi)}.
+\]
+
+Fix $\varepsilon>0$. We first claim that there exists $J\in\N$ such that
+\begin{equation}\label{eq:finite-family}
+ \min_{1\leq j\leq J}c_j(g,0)\leq g_{\rm hom}(0)+\varepsilon
+ \qquad\text{for every }g\in\mathcal F(\beta,p,Q).
+\end{equation}
+Otherwise, for each $k$ choose $g_k$ violating \eqref{eq:finite-family} with $J=k$.
+By integral $\Gamma$-compactness on $Q$ \cite[Theorem~12.5]{BD1998}, a subsequence
+of the associated functionals $\Gamma$-converges to an integral functional with
+a nonnegative Carath\'eodory density $h$ of uniform upper $p$-growth.
+Extend $h$ periodically. For every fixed $j$, the inequality
+$c_j(g_k,0)>(g_k)_{\rm hom}(0)+\varepsilon$ holds for $k\geq j$.
+Passing to the limit along this subsequence by Theorem~\ref{thm:main} gives
+$c_j(h,0)\geq h_{\rm hom}(0)+\varepsilon$ for every $j$, contradicting \eqref{eq:hom}.
+
+For a given $g$ choose $j\leq J$ as in \eqref{eq:finite-family}.
+Take a mean-zero $j$-periodic corrector $\varphi$ with mean energy at most
+$c_j(g,0)+\eta$, where $0<\eta<1$. The zero corrector gives
+$c_j(g,0)\leq\beta_3$. Coercivity and Poincar\'e's inequality on $jQ$ yield
+\[
+ \int_{jQ}\bigl(|\nabla\varphi|^p+j^{-p}|\varphi|^p\bigr)\,dx\leq Cj^n,
+\]
+where $C$ depends only on the growth data and the dimensions.
+For $L\geq4J$ use on $LQ$ the corrector $\rho\varphi$, where
+$\rho(x)=\min\{1,\dist(x,\partial(LQ))/j\}$. Its zero trace makes it admissible.
+On each tile $jz+jQ$, $z\in\Z^n$, contained in $LQ$ and at distance at least
+$j$ from the boundary, the energy is at most $j^n(c_j(g,0)+\eta)$ by periodicity.
+At most $C(L/j)^{n-1}$ other tiles meet $LQ$, since they lie in a strip of
+width $Cj$ about its boundary. On the part of each such tile in $LQ$, upper
+growth and $|\nabla\rho|\leq1/j$ bound the energy by
+\[
+ C\int_{jz+jQ}\bigl(1+|\nabla\varphi|^p+j^{-p}|\varphi|^p\bigr)\,dx\leq Cj^n.
+\]
+Summing, dividing by $L^n$ and letting $\eta\downarrow0$ yields
+\[
+ 0\leq c_L(g,0)-g_{\rm hom}(0)\leq\varepsilon+C\frac{J}{L}.
+\]
+The normalization above gives \eqref{eq:uniformJ} on letting $L\to\infty$
+and then $\varepsilon\downarrow0$.
+\end{proof}
+
+\begin{corollary}[Continuity uniform in the period]\label{cor:all-periods}
+Under the hypotheses of Theorem~\ref{thm:main}, for every $0<R<\infty$,
+\begin{equation}\label{eq:all-periods}
+ \lim_{k\to\infty}\sup_{\substack{j\in\N\\|\xi|\leq R}}
+ |c_j(f_k,\xi)-c_j(f,\xi)|=0,\qquad
+ \lim_{k\to\infty}\sup_{|\xi|\leq R}
+ |(f_k)_{\rm hom}(\xi)-f_{\rm hom}(\xi)|=0.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Let $\xi_k\to\xi$. The densities $f_k(x,A+\xi_k)$ satisfy common two-sided
+growth bounds since the shifts are bounded. The density $f(x,A+\xi)$ has
+uniform upper $p$-growth. The corresponding functionals on $Q$ satisfy
+\[
+ \bigl[u\mapsto F_k(u+\xi_k x)\bigr]\xrightarrow{\Gamma}
+ \bigl[u\mapsto F(u+\xi x)\bigr].
+\]
+Indeed, adding $\xi_k x$ to a weakly convergent sequence gives the lower
+bound, and subtracting $\xi_k x$ from a recovery sequence for $u+\xi x$
+gives the upper bound. Theorem~\ref{thm:main} at zero therefore yields
+\[
+ c_j(f_k,\xi_k)\to c_j(f,\xi)\quad\text{for each fixed }j,\qquad
+ (f_k)_{\rm hom}(\xi_k)\to f_{\rm hom}(\xi).
+\]
+These convergences are locally uniform in the matrix. Indeed, writing
+$H_k,H$ for either pair of functions, for any $\zeta_\ell\to\zeta$ choose
+strictly increasing $k_\ell$ with
+$|H_{k_\ell}(\zeta_\ell)-H(\zeta_\ell)|<1/\ell$ by pointwise convergence.
+The preceding argument applies along every subsequence, so
+$H_{k_\ell}(\zeta_\ell)\to H(\zeta)$. Thus $H$ is continuous, and compactness
+of the closed ball gives uniform convergence there by extraction of a
+convergent subsequence of matrices.
+
+Given $\varepsilon>0$, Corollary~\ref{cor:uniform} provides $J$ such that
+\[
+ 0\leq c_j(f_k,\xi)-(f_k)_{\rm hom}(\xi)\leq\varepsilon
+ \qquad(k\in\N,\ j\geq J,\ |\xi|\leq R),
+\]
+since $b$ is bounded on this ball. Passing to the limit for each fixed
+$j,\xi$ gives the same estimate for $f$, for which no pointwise coercivity
+is assumed. Thus for $j\geq J$ and $|\xi|\leq R$,
+\[
+ |c_j(f_k,\xi)-c_j(f,\xi)|
+ \leq |(f_k)_{\rm hom}(\xi)-f_{\rm hom}(\xi)|+\varepsilon.
+\]
+Uniform convergence on the ball for the homogenized densities and for
+the finitely many periods $j<J$ proves \eqref{eq:all-periods}.
+\end{proof}
+
+\begin{remark}[Mixtures]\label{rem:mixtures}
+For fixed constituents $W^{(1)},\ldots,W^{(N)}\in\mathcal F(\alpha,p)$,
+every partition $\chi\in\mathcal X(Q)$ gives $W_\chi\in\mathcal F(\alpha,p,Q)$.
+Thus for each $\tau>0$ a single $L_0$ gives
+\[
+ 0\leq c_L(W_\chi,\xi)-(W_\chi)_{\rm hom}(\xi)\leq\tau b(\xi)
+ \qquad(L\geq L_0)
+\]
+for all matrices and all such partitions, in particular those with prescribed
+volume fractions. No regularity of the interfaces is required.
+\end{remark}
+
+\begin{remark}[Positive tolerance]\label{rem:sharp}
+For the equal-volume mixture of Theorem~\ref{thm:nostab}, even at $\xi=0$
+no finite family of periods suffices for zero tolerance. Indeed, for every
+$J\in\N$ the constant $\min_{j\leq J}\delta_j$ is a quasiconvex minorant, so
+\[
+ \min_{1\leq j\leq J}c_j(f,0)
+ \geq\mathcal Q\!\left[\min_{1\leq j\leq J}c_j(f,\cdot)\right](0)
+ \geq\min_{1\leq j\leq J}\delta_j>0=f_{\rm hom}(0).
+\]
+Corollary~\ref{cor:two-family} gives the order of this error as $J\to\infty$.
+\end{remark}
+
+\section{A two-phase mixture with a positive gap on every finite supercell}\label{sec:example}
+
+We work in dimension $m=n=2$. Both phases are homogeneous, and their interfaces are the edges of a periodic triangulation. We first construct a zero-energy deformation on the plane. Its values on adjacent cells differ by an irrational rotation. The cost of imposing affine periodicity on $LQ$ is determined, up to multiplicative constants, by the discrepancy of that rotation after $L$ cells.
+
+\subsection{The triangulation and the two constituents}
+Identify $\R^2$ with $\mathbb C$ and write $R_w$ for multiplication by $w$ when $|w|=1$. Set
+\[
+ \beta=\sqrt2,\qquad z=e^{2\pi i\beta},\qquad d=z-1,\qquad \JJ=R_i .
+\]
+Split $Q$ along the diagonal from $(0,0)$ to $(1,1)$. Denote the lower-right open triangle $\{0<x_2<x_1<1\}$ by $T_+$ and the upper-left one by $T_-$. Extend both labels by integer translations. The edges are a null set. Define $v:\R^2\to\mathbb C$ by continuous affine interpolation on this triangulation from the vertex values
+\begin{equation}\label{eq:vertices}
+ v(k,h)=z^{k+h}\qquad ((k,h)\in\Z^2).
+\end{equation}
+The two off-diagonal vertices of $\overline Q$ both map to $z$. Thus $v$ maps each half of the unit square onto the triangle with vertices $1,z,z^2$, with opposite orientations (Figure~\ref{fig:two-phase-geometry}). Writing complex vectors as real columns, set
+\begin{equation}\label{eq:two-prototypes}
+ P_+=(d\mid zd),\qquad P_-=(zd\mid d).
+\end{equation}
+On $(k,h)+T_s$, $s\in\{+,-\}$, evaluation along the horizontal and vertical sides gives $\nabla v=R_{z^{k+h}}P_s$. The two determinants are $\pm|d|^2\sin(2\pi\beta)$, respectively, and are nonzero. The affine interpolation in \eqref{eq:vertices} gives on the whole plane
+\begin{equation}\label{eq:rotation-law}
+ v(x+e_1)=v(x+e_2)=R_zv(x).
+\end{equation}
+Every edge maps to a nondegenerate segment, of length $|z-1|$ on a coordinate edge and $|z^2-1|$ on a diagonal.
+
+\begin{figure}[tb]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,line join=round,line cap=round]
+  \pgfmathsetmacro{\turnangle}{360*(sqrt(2)-1)}
+  \begin{scope}
+    \node[font=\small\bfseries] at (0,2.35) {(a) Unit cell};
+    \coordinate (A) at (-1.35,-1.35);
+    \coordinate (B) at (1.35,-1.35);
+    \coordinate (C) at (1.35,1.35);
+    \coordinate (D) at (-1.35,1.35);
+    \fill[teal!13] (A)--(B)--(C)--cycle;
+    \fill[orange!17] (A)--(C)--(D)--cycle;
+    \draw[thick] (A)--(B)--(C)--(D)--cycle;
+    \draw[thick] (A)--(C);
+    \node at (0.50,-0.50) {$T_+$};
+    \node at (-0.50,0.50) {$T_-$};
+    \node[below] at (A) {$(0,0)$};
+    \node[below] at (B) {$(1,0)$};
+    \node[above] at (C) {$(1,1)$};
+    \node[above] at (D) {$(0,1)$};
+  \end{scope}
+  \begin{scope}[xshift=4.75cm]
+    \node[font=\small\bfseries] at (0,2.35) {(b) Folded image};
+    \coordinate (U) at (0:1.55);
+    \coordinate (V) at (\turnangle:1.55);
+    \coordinate (W) at ({2*\turnangle}:1.55);
+    \draw[black!25] (0,0) circle[radius=1.55];
+    \fill[black!6] (U)--(V)--(W)--cycle;
+    \draw[thick] (U)--(V)--(W)--cycle;
+    \draw[very thick] (U)--(W);
+    \foreach \pt in {U,V,W} {\fill (\pt) circle[radius=1.3pt];}
+    \node[right] at (U) {$1$};
+    \node[above left] at (V) {$z$};
+    \node[below right] at (W) {$z^2$};
+  \end{scope}
+  \begin{scope}[xshift=9.55cm]
+    \node[font=\small\bfseries] at (0,2.35) {(c) Neighboring cell image};
+    \coordinate (U) at (0:1.55);
+    \coordinate (V) at (\turnangle:1.55);
+    \coordinate (W) at ({2*\turnangle}:1.55);
+    \coordinate (X) at ({3*\turnangle}:1.55);
+    \fill[black!6] (V)--(W)--(X)--cycle;
+    \draw[black!25] (0,0) circle[radius=1.55];
+    \draw[black!60,dashed] (W)--(U)--(V);
+    \draw[thick] (W)--(X)--(V);
+    \draw[very thick] (V)--(W);
+    \foreach \pt in {U,V,W,X} {\fill (\pt) circle[radius=1.3pt];}
+    \node[right] at (U) {$1$};
+    \node[above left] at (V) {$z$};
+    \node[below right] at (W) {$z^2$};
+    \node[above] at (X) {$z^3$};
+  \end{scope}
+\end{tikzpicture}
+\caption{The reference deformation $v$ sends $(1,0)$ and $(0,1)$ to $z$, so the two half-cells fold onto the same triangle in (b) along the chord $[1,z^2]$. Translating the square by $e_1$ rotates its image by $z$. In (c) the neighboring image has vertices $z,z^2,z^3$ and shares the chord $[z,z^2]$ with the first image, whose other edges are dashed.}
+\label{fig:two-phase-geometry}
+\end{figure}
+
+For $B=(B_1\mid B_2)\in\R^{2\times2}$ put $D(B)=B_2-\JJ B_1$ and define
+\begin{equation}\label{eq:two-densities}
+ g(B)=|D(B)|^2+|D(B)|^4+(\det B-1)^2,\qquad
+ W_s(A)=g(AP_s^{-1}),\quad s\in\{+,-\}.
+\end{equation}
+Let $f$ equal $W_s$ on every translate of $T_s$, with $W_+$ assigned on all triangle edges. The nonnegative densities $W_s$ are polyconvex, since each is convex as a function of $(A,\det A)$. They are invariant under left multiplication by proper rotations. The equations $D(B)=0$ and $\det B=1$ are equivalent to $B\in\SO(2)$. Consequently the two zero sets are $\SO(2)P_+$ and $\SO(2)P_-$, which are distinct by the signs of their determinants, and $f(x,\nabla v)=0$ a.e.
+
+For coercivity, the identity $\det B=|B_1|^2+\det(B_1,D(B))$ and Young's inequality give
+\[
+ |B_1|^2\leq 2|\det B|+|D(B)|^2,\qquad |B|^4\leq C(1+g(B)).
+\]
+The upper quartic bound follows from \eqref{eq:two-densities}. Since $P_+$ and $P_-$ are fixed invertible matrices, both constituents belong to $\mathcal F(\alpha,4)$ for common $\alpha$. Their fractions are exactly $1/2$.
+
+\subsection{Rigidity and the cost of affine periodicity}
+
+\begin{lemma}[Rigidity of zero-energy deformations]\label{lem:two-rigidity}
+Let $L\in\N$. Every $u\in W^{1,4}(LQ;\R^2)$ of zero energy has the form
+$u=Rv+b$ for a single $R\in\SO(2)$ and $b\in\R^2$. No such map is
+affine-periodic on $LQ$. The minimum
+\begin{equation}\label{eq:two-gap}
+ \delta_L=\min_{\xi\in\R^{2\times2}}c_L(f,\xi)
+\end{equation}
+is attained by an affine-periodic map and is strictly positive.
+\end{lemma}
+
+\begin{proof}
+On each triangle $T$ the restriction $v_T=v|_T$ is affine and invertible
+onto its image. If $u$ has zero energy, the well condition gives
+$\nabla(u\circ v_T^{-1})\in\SO(2)$ almost everywhere on $v(T)$.
+Rigidity \cite[Theorem~3.1]{FJM2002} gives $u=R_Tv+b_T$ on $T$.
+On a shared edge the two rigid motions agree on a nondegenerate image
+segment. Two distinct points determine a proper planar rigid motion
+through their images, so the motions coincide. The triangles are connected
+through shared edges, giving a single pair $R,b$ on $LQ$.
+
+By \eqref{eq:rotation-law} the traces satisfy
+\[
+ u(L,t)-u(0,t)=R(R_{z^L}-I)v(0,t).
+\]
+For $0\leq t\leq1$ one has $v(0,t)=1+td$. Since $z^L\ne1$, the difference
+varies with $t$, whereas affine periodicity requires the constant $L\xi e_1$.
+
+For attainment, subtract the mean from each map of a minimizing sequence
+with arbitrary slopes. Coercivity and Poincar\'e's inequality give a uniform
+$W^{1,4}(LQ)$ bound. The slopes are the averages of the gradients, so
+after extraction the maps converge weakly and the slopes converge.
+The affine-periodic trace conditions pass to the limit. The determinants
+of the gradients converge weakly in $L^2$
+\cite[Chapter~4, Theorem~2.6]{Dacorogna1989}. On each triangle the density
+in \eqref{eq:two-densities} is a convex continuous function of the gradient
+and its determinant. Weak lower semicontinuity and summation over the
+finitely many triangles give attainment. The trace argument excludes
+zero energy for the minimizer.
+\end{proof}
+
+\begin{lemma}[Periodic approximation and upper bound]\label{lem:two-upper}
+For every $L\in\N$ there is an $L$-periodic map $v_L$ with
+\begin{equation}\label{eq:two-upper}
+ c_L(f,0)\leq \fint_{LQ}f(x,\nabla v_L)\,dx
+ \leq C\,\frac{\dist(\beta L,\Z)^2}{L^2},
+\end{equation}
+where $C$ is independent of $L$. In particular $f_{\rm hom}(0)=0$.
+\end{lemma}
+
+\begin{proof}
+Choose the integer $k_L$ nearest to $\beta L$ and put
+$z_L=e^{2\pi i k_L/L}$. Use $z_L$ in place of $z$ in the interpolation
+\eqref{eq:vertices} to define $v_L$. Since $z_L^L=1$, this map is
+$L$-periodic in both variables. Write $P_\pm(w)$ for the matrices in
+\eqref{eq:two-prototypes} with $z=w$ and $d=w-1$. The same column swap
+takes $P_+(w)$ to $P_-(w)$ for every $w$, so
+\[
+ P_-(z_L)P_-^{-1}=P_+(z_L)P_+^{-1}.
+\]
+Rotation invariance of $g$ gives the constant energy density
+$g(P_+(z_L)P_+^{-1})$ in both phases, even when $P_+(z_L)$ is singular.
+Since $|P_+(z_L)P_+^{-1}-I|\leq C|z_L-z|$ and $g(I+E)\leq C|E|^2$
+for bounded $E$ by \eqref{eq:two-densities}, the estimate follows from
+$|z_L-z|\leq2\pi\dist(\beta L,\Z)/L$. Letting $L\to\infty$ gives the
+last assertion.
+\end{proof}
+
+\begin{lemma}[Quantitative incompatibility and lower bound]\label{lem:two-lower}
+There is $c>0$ such that, for every $L\in\N$, every $\xi\in\R^{2\times2}$
+and every $\xi$-affine-periodic map $u\in W^{1,4}(LQ;\R^2)$,
+\[
+ \fint_{LQ} f(x,\nabla u)\,dx
+ \geq c\,\frac{\dist(\beta L,\Z)^2}{L^2}.
+\]
+\end{lemma}
+
+\begin{proof}
+We first show that
+\begin{equation}\label{eq:coercive-well}
+ \dist(B,\SO(2))^2\leq Cg(B).
+\end{equation}
+Write the real-linear map $B$ as $Bw=\lambda w+\mu\overline w$,
+with $\lambda,\mu\in\mathbb C$. Then $|D(B)|=2|\mu|$,
+$\det B=|\lambda|^2-|\mu|^2$, and the squared Frobenius distance from
+$\SO(2)$ equals $2((|\lambda|-1)^2+|\mu|^2)$. The inequality
+$\big||\lambda|-1\big|\leq|\det B-1|+|\mu|^2$ gives \eqref{eq:coercive-well}.
+
+Extend $u$ to the plane by affine periodicity and set
+$E_T=\int_T f(x,\nabla u)\,dx$. Apply geometric rigidity
+\cite[Theorem~3.1]{FJM2002} to $u\circ v_T^{-1}$ on $v(T)$.
+The image triangles are congruent. On $T=(k,h)+T_s$,
+$\nabla v=R_{z^{k+h}}P_s$, and right multiplication by a rotation
+preserves the distance to $\SO(2)$. A change of variables and
+\eqref{eq:coercive-well} therefore give a rotation $R_T$ satisfying
+$\|\nabla u-R_T\nabla v\|_{L^2(T)}^2\leq C E_T$.
+Poincar\'e's inequality and the trace inequality yield a vector $b_T$ with
+\[
+ \|u-R_Tv-b_T\|_{L^2(e)}^2\leq C E_T
+ \qquad\text{on every edge } e\subset\partial T .
+\]
+All constants are independent of $T$, $L$ and $\xi$.
+
+For adjacent triangles $T,S$, subtract the two approximations on their
+shared edge $e$ and remove the edge mean. If $d_e$ is the difference of the
+endpoint values of $v$ on $e$, the squared $L^2(e)$ norm of the resulting
+affine function is $|e|\,|(R_T-R_S)d_e|^2/12$. The two possible chord
+lengths $|d_e|$ are strictly positive. For planar rotations $R_1,R_2$ and
+$\eta\in\R^2$ we have
+$|(R_1-R_2)\eta|=|R_1-R_2|\,|\eta|/\sqrt2$ in the Frobenius matrix norm. It follows that
+\begin{equation}\label{eq:two-edges}
+ |R_T-R_S|^2\leq C(E_T+E_S).
+\end{equation}
+
+Choose these rotations and shifts on $LQ$ and extend them horizontally by
+$R_{T+Le_1}=R_TR_{z^{-L}}$ and $b_{T+Le_1}=b_T+L\xi e_1$.
+This preserves the trace estimate by \eqref{eq:rotation-law} and affine
+periodicity. In one horizontal row, start at the upper-left triangle of
+the first square. In each square cross the diagonal into its lower-right
+triangle, then cross the vertical edge into the upper-left triangle of
+the next square. After $2L$ edges the terminal triangle is the translate
+of the initial one by $Le_1$. The initial and final rotations differ by
+a matrix of norm $\sqrt2\,|1-z^L|$. Telescoping and applying
+Cauchy--Schwarz and \eqref{eq:two-edges} yield
+\[
+ |1-z^L|^2\leq C L\sum_{T\text{ in the row}}E_T ,
+\]
+where the translated boundary triangle has the energy of its periodic copy.
+Summing over the $L$ disjoint rows gives
+$\int_{LQ} f(x,\nabla u)\,dx\geq c|1-z^L|^2$. Divide by $L^2$ and use
+$|1-z^L|=2\sin(\pi\dist(\beta L,\Z))\geq4\dist(\beta L,\Z)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:nostab}]
+The construction gives the claimed fractions, polyconvexity, frame
+indifference and growth. Lemma~\ref{lem:two-rigidity} gives attainment
+and positivity of $\delta_L$. Lemmas~\ref{lem:two-upper}
+and~\ref{lem:two-lower} give \eqref{eq:two-rate} and $f_{\rm hom}(0)=0$.
+The constant $\delta_L$ is a quasiconvex minorant of $c_L(f,\cdot)$.
+Likewise $\min_{j\leq J}\delta_j$ is a quasiconvex minorant of
+$\min_{j\leq J}c_j(f,\cdot)$, proving the assertion for finite families.
+\end{proof}
+
+\begin{corollary}[Error for a finite family of periods]\label{cor:two-family}
+For the fixed mixture of Theorem~\ref{thm:nostab} there are constants $c,C>0$ such that for every $J\geq1$,
+\[
+ c J^{-4}\leq
+ \mathcal Q\!\left[\min_{1\leq j\leq J}c_j(f,\cdot)\right](0)
+ \leq \min_{1\leq j\leq J}c_j(f,0)\leq C J^{-4}.
+\]
+\end{corollary}
+\begin{proof}
+For $j\geq1$ let $k$ be the nearest integer to $j\sqrt2$. Then $|2j^2-k^2|\geq1$ gives $|j\sqrt2-k|\geq c/j$. By \eqref{eq:two-rate}, $\min_{j\leq J}\delta_j\geq cJ^{-4}$. For the reverse bound write $(1+\sqrt2)^r=p_r+q_r\sqrt2$, $r\geq1$. Then $|p_r^2-2q_r^2|=1$, hence $|q_r\sqrt2-p_r|\leq1/q_r$. The sequence starts with $q_1=1,q_2=2$ and satisfies $q_{r+2}=2q_{r+1}+q_r$. Taking $q_r\leq J<q_{r+1}\leq3q_r$ gives $c_{q_r}(f,0)\leq Cq_r^{-4}\leq C'J^{-4}$ by \eqref{eq:two-upper}.
+\end{proof}
+Figure~\ref{fig:two-phase-rate} plots the arithmetic factor in \eqref{eq:two-rate} and its minimum over the available periods.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=.86\linewidth,height=5.8cm,
+  xmode=log,ymode=log,
+  xmin=.93,xmax=43,ymin=0.00000010,ymax=.35,
+  xtick={1,2,5,10,20,40},xticklabels={1,2,5,10,20,40},
+  ytick={0.0000001,0.00001,0.001,0.1},
+  xlabel={Period $L$},ylabel={Arithmetic scale $a_L$},
+  tick label style={font=\footnotesize},label style={font=\small},
+  tick align=outside,minor tick num=0,
+  xmajorgrids=false,ymajorgrids=true,major grid style={black!13},
+  axis line style={black!60},
+  legend style={at={(.5,1.04)},anchor=south,legend columns=2,
+    draw=none,fill=none,font=\footnotesize,
+    /tikz/every even column/.append style={column sep=1em}},
+  legend cell align={left}]
+  \addplot[black!65,thick,no marks] coordinates {
+    (1,1.7157287525e-1) (2,1.7157287525e-1) (2,7.3593128807e-3) (3,7.3593128807e-3)
+    (3,6.5416114495e-3) (5,6.5416114495e-3) (5,2.0202535533e-4) (12,2.0202535533e-4)
+    (12,6.0177206751e-6) (17,6.0177206751e-6) (17,5.9968981122e-6) (29,5.9968981122e-6)
+    (29,1.7678570746e-7) (40,1.7678570746e-7)
+  };
+  \addlegendentry{best through $L$}
+  \addplot[only marks,mark=*,mark size=1.6pt,color=teal] coordinates {
+    (1,1.7157287525e-1) (2,7.3593128807e-3) (3,6.5416114495e-3) (4,7.3593128807e-3)
+    (5,2.0202535533e-4) (6,6.5416114495e-3) (7,2.0614832177e-4) (8,1.5377034740e-3)
+    (9,9.1390623081e-4) (10,2.0202535533e-4) (11,1.6266615262e-3) (12,6.0177206751e-6)
+    (13,8.7605212658e-4) (14,2.0614832177e-4) (15,2.0202535533e-4) (16,5.4225817735e-4)
+    (17,5.9968981122e-6) (18,6.4133908708e-4) (19,4.6772867602e-5) (20,2.0202535533e-4)
+    (21,2.0614832177e-4) (22,2.6241576649e-5) (23,4.2308566662e-4) (24,6.0177206751e-6)
+    (25,2.0202535533e-4) (26,7.8559162966e-5) (27,4.6323745417e-5) (28,2.0614832177e-4)
+    (29,1.7678570746e-7) (30,2.0202535533e-4) (31,2.6432722369e-5) (32,6.3418325670e-5)
+    (33,1.0057807039e-4) (34,5.9968981122e-6) (35,2.0202535533e-4) (36,6.0177206751e-6)
+    (37,7.7583629167e-5) (38,4.6772867602e-5) (39,1.5659052875e-5) (40,1.1634723668e-4)
+  };
+  \addlegendentry{individual period}
+\end{axis}
+\end{tikzpicture}
+\caption{The arithmetic scale of the two-phase example.
+The dots show $a_L=\dist(\sqrt{2}\,L,\Z)^2/L^2$, which is comparable to
+both $\delta_L$ and $c_L(f,0)$ with constants independent of $L$.
+The staircase gives $\min_{1\leq j\leq L}a_j$.
+For $1\leq L\leq40$ the running minimum decreases at $L=2,3,5,12,17,29$.
+The four largest drops on the logarithmic scale correspond to the
+continued-fraction convergents $3/2$, $7/5$, $17/12$ and $41/29$ of $\sqrt{2}$.}
+\label{fig:two-phase-rate}
+\end{figure}
+
+\begin{remark}[Minimal number of constituents]\label{rem:minimal}
+For a single autonomous density $W$, dilation takes a periodic corrector
+$\varphi$ on $LQ$ to the periodic corrector $x\mapsto\varphi(Lx)/L$ on $Q$
+with the same normalized energy. The inverse dilation gives
+$c_L(W,\xi)=c_1(W,\xi)=W_{\rm hom}(\xi)$ for every $L$ and $\xi$.
+Thus two homogeneous constituents are necessary for the gap in
+Theorem~\ref{thm:nostab}.
+\end{remark}
+
+\begin{remark}[Rectangular test domains]\label{rem:rectangular}
+On $D=(0,a)\times(0,b)$, $a,b>0$, the infimum over all slopes and
+$D$-periodic correctors is attained and positive for the restriction of the
+same $f$. Indeed, the proof of Lemma~\ref{lem:two-rigidity} applies on
+each nonempty intersection $T\cap D$, and shared segments propagate a single
+rigid motion across $D$. Set $N=\lceil a\rceil$. For
+$0<t<\min\{b,a-N+1\}$, the derivatives of $v(a,t)$ and $v(0,t)$ with
+respect to $t$ are $z^Nd$ and $d$, respectively. Since $z^N\ne1$, the
+trace difference cannot be constant. Attainment follows by the same
+direct method. Integer side lengths give rectangular supercells of
+the periodic partition.
+\end{remark}
+
+\begin{remark}[The same constituents in horizontal layers]\label{rem:layered}
+The triangular arrangement matters. Arrange the materials \eqref{eq:two-densities} in horizontal layers with any one-periodic choice of labels. The matrices $P_+$ and $R_{\bar z}P_-$ belong to the respective wells and have the same first column $d$. Write $b(t)=zd$ on the $+$ layers and $b(t)=\bar z d$ on the $-$ layers. The map $u(x)=d x_1+\int_0^{x_2}b(t)\,dt$ has zero energy and is affine-periodic already on $Q$, with slope $(d\mid\int_0^1 b(t)\,dt)$. The wells in the triangular example have opposite Jacobian signs and hence allow folds of the reference deformation.
+\end{remark}
+
+\iffalse
+\newpage
+\section{Concluding remarks}
+
+Theorem~\ref{thm:gclosure} identifies the effective densities of
+nonconvex mixtures with prescribed local fractions by pointwise
+approximation with periodic homogenized densities. At constant fractions
+on the cube, Corollary~\ref{cor:homogeneous-realization} shows how
+a homogeneous whole-cube limit yields a localized realization.
+
+Under the hypotheses of Theorem~\ref{thm:main}, the convergence of the
+cell values is uniform in the period on bounded sets of matrices.
+In particular, when the limit is homogeneous, any choice of periods
+$j_k$ gives $c_{j_k}(f_k,\cdot)\to W^*$ locally uniformly.
+For a fixed density, Corollary~\ref{cor:uniform} ensures approximation
+at every sufficiently large period. Exact representation may still
+require passage to the limit. In the triangular mixture of
+Theorem~\ref{thm:nostab}, the best error among periods up to $J$ at
+the zero matrix is of order $J^{-4}$, also after quasiconvexification.
+
+The proof uses $p>1$ in the maximal estimate, the upper growth bound
+on the sets altered by truncation and in the collars, and a common
+period to compare the translated tile energies. Extended-valued
+determinant constraints would require new estimates for these modifications.
+\fi
+
+\section*{Origin of the results and use of artificial intelligence}
+
+This project goes back to the work on the convex case that J.-F.~Babadjian
+and I completed in~\cite{BB2009}. I could not extend that result, and the
+counterexamples to the cell formula found with A.~Gloria in~\cite{BG2010}
+convinced me that Theorem~\ref{thm:gclosure} should fail for nonconvex
+constituents. I constructed two candidate counterexamples, but could not
+complete either of them.
+
+In September~2026 I asked ChatGPT~6 Astra (OpenAI) to help me complete one
+of them. Instead, it identified an obstruction. This was the turning point:
+I returned to the positive statement, which I had discarded at the outset,
+and proved it with the help of the same system. A modification of the failed
+counterexample gave a first version of Theorem~\ref{thm:nostab}, for a
+single density whose wells vary with~$x$ rather than for a mixture.
+
+The paper was then written with Claude Fable~5.2 (Anthropic). At this stage
+that system found a better example for Theorem~\ref{thm:nostab}, a mixture
+of four phases, and removed the decomposition lemma of~\cite{FMP1998} from
+the proof of Theorem~\ref{thm:gclosure}. ChatGPT~6.2 Astra then found the
+present example, which has only two phases, and simplified the proof of
+Theorem~\ref{thm:gclosure} further. ChatGPT~6.3 Astra provided additional
+simplifications.
+
+In its present form, the proofs and the text are almost entirely the work
+of these systems.
+
+
+\section*{Acknowledgments}
+
+This work was supported in part by a grant of access to OpenAI models
+through the ChatGPT for Academic Researchers program.
+
+\begin{thebibliography}{10}
+\bibitem{BB2009}
+J.-F.~Babadjian and M.~Barchiesi,
+\emph{A variational approach to the local character of $G$-closure: the convex case},
+Ann. Inst. H. Poincar\'e Anal. Non Lin\'eaire \textbf{26} (2009), 351--373.
+\href{https://doi.org/10.1016/j.anihpc.2007.08.002}{doi:10.1016/j.anihpc.2007.08.002}.
+
+\bibitem{BG2010}
+M.~Barchiesi and A.~Gloria,
+\emph{New counterexamples to the cell formula in nonconvex homogenization},
+Arch. Ration. Mech. Anal. \textbf{195} (2010), 991--1024.
+\href{https://doi.org/10.1007/s00205-009-0226-9}{doi:10.1007/s00205-009-0226-9}.
+
+\bibitem{BD1998}
+A.~Braides and A.~Defranceschi,
+\emph{Homogenization of Multiple Integrals}, Oxford Lecture Series in Mathematics and its Applications, vol.~12, Clarendon Press, Oxford University Press, 1998.
+
+\bibitem{Braides2006}
+A.~Braides,
+\emph{A handbook of $\Gamma$-convergence},
+in: Handbook of Differential Equations: Stationary Partial Differential Equations, vol.~3, Elsevier, 2006, pp.~101--213.
+\href{https://doi.org/10.1016/S1874-5733(06)80006-9}{doi:10.1016/S1874-5733(06)80006-9}.
+
+\bibitem{Dacorogna1989}
+B.~Dacorogna,
+\emph{Direct Methods in the Calculus of Variations}, Applied Mathematical Sciences, vol.~78, Springer, Berlin, 1989.
+
+\bibitem{DalMaso1993}
+G.~Dal Maso,
+\emph{An Introduction to $\Gamma$-Convergence}, Progress in Nonlinear Differential Equations and their Applications, vol.~8, Birkh\"auser, Boston, 1993.
+
+\bibitem{DMS2008}
+L.~Diening, J.~M\'alek and M.~Steinhauer,
+\emph{On Lipschitz truncations of Sobolev functions (with variable exponent) and their selected applications},
+ESAIM Control Optim. Calc. Var. \textbf{14} (2008), 211--232.
+\href{https://doi.org/10.1051/cocv:2007049}{doi:10.1051/cocv:2007049}.
+
+\bibitem{FJM2002}
+G.~Friesecke, R.~D.~James and S.~M\"uller,
+\emph{A theorem on geometric rigidity and the derivation of nonlinear plate theory from three-dimensional elasticity},
+Comm. Pure Appl. Math. \textbf{55} (2002), 1461--1506.
+\href{https://doi.org/10.1002/cpa.10048}{doi:10.1002/cpa.10048}.
+
+\bibitem{FMP1998}
+I.~Fonseca, S.~M\"uller and P.~Pedregal,
+\emph{Analysis of concentration and oscillation effects generated by gradients},
+SIAM J. Math. Anal. \textbf{29} (1998), 736--756.
+\href{https://doi.org/10.1137/S0036141096306534}{doi:10.1137/S0036141096306534}.
+
+\bibitem{Muller1987}
+S.~M\"uller,
+\emph{Homogenization of nonconvex integral functionals and cellular elastic materials},
+Arch. Rational Mech. Anal. \textbf{99} (1987), 189--212.
+\href{https://doi.org/10.1007/BF00284506}{doi:10.1007/BF00284506}.
+
+\bibitem{Rindler2018}
+F.~Rindler,
+\emph{Calculus of Variations}, Universitext, Springer, 2018.
+
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,1529 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,longtable,array}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\hypersetup{
+  pdftitle={Lean formalisation of The local character of G-closure for nonconvex integral functionals},
+  pdfsubject={Lean 4 formalisation and verification report, 15 December 2026},
+  pdfkeywords={G-closure, homogenization, Lean 4, Gamma-convergence}
+}
+
+\def\UrlBreaks{\do\_\do\.\do\/}
+\newcommand{\lean}{\path}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\per}{\mathrm{per}}
+\renewcommand{\hom}{\mathrm{hom}}
+\newcommand{\cG}{\mathcal G}
+\newcommand{\cF}{\mathcal F}
+\newcommand{\cQ}{\mathcal Q}
+\newcommand{\dist}{\operatorname{dist}}
+
+\definecolor{okgreen}{RGB}{0,110,50}
+\definecolor{partamber}{RGB}{170,100,0}
+\definecolor{nored}{RGB}{170,20,20}
+\newcommand{\proved}{\textcolor{okgreen}{\textbf{proved}}}
+\newcommand{\rel}[1]{\textcolor{partamber}{\textbf{relative to #1}}}
+\newcommand{\inpart}{\textcolor{partamber}{\textbf{in part}}}
+\newcommand{\missing}{\textcolor{nored}{\textbf{not formalised}}}
+
+\emergencystretch=3em
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist{itemsep=2pt,topsep=3pt}
+
+\definecolor{navy}{RGB}{20,56,82}
+\definecolor{deepteal}{RGB}{0,96,98}
+\hypersetup{linkcolor=deepteal,urlcolor=deepteal,bookmarksopen=true,bookmarksopenlevel=1}
+\newcommand{\route}[2]{\hyperref[#1]{#2} & \pageref{#1}\\[3pt]}
+\newcommand{\topic}[1]{\par\textbf{\textcolor{navy}{#1}}\enspace}
+\newcommand{\entry}[1]{{\small\lean{#1}}}
+\newcommand{\usesHone}{\hyperref[sec:assumed]{\textbf{\textcolor{partamber}{H1}}}}
+\newcommand{\hrow}[3]{\textbf{\textcolor{navy}{#1}} & \textbf{#2} #3}
+\renewcommand{\thesection}{\Roman{section}}
+\newcommand{\comparison}[3]{\par\smallskip\textbf{\textcolor{navy}{#1}}\par
+  \nopagebreak\noindent{\small\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.415\linewidth}@{\hspace{.045\linewidth}}>{\raggedright\arraybackslash}p{.54\linewidth}@{}}
+  \toprule
+  \textit{Paper} & \textit{Lean formalisation}\\[2pt]
+  #2 & #3\\
+  \bottomrule
+  \end{tabular}}\par}
+\begin{document}
+\pdfbookmark[1]{Guide to the formalisation}{guide}
+
+{\large\sffamily\bfseries\color{deepteal} LEAN 4 \quad / \quad FORMALISATION REPORT\par}
+\vspace{7pt}
+{\LARGE\bfseries\color{navy}The local character of $G$-closure\\[3pt]
+for nonconvex integral functionals\par}
+\vspace{3pt}
+{\large Paper by M.~Barchiesi\par}
+{\small Manuscript of 13 December 2026 \quad$\cdot$\quad Companion to the Lean package, 15 December 2026\par}
+\medskip
+{\color{navy}\hrule height 0.8pt}
+\medskip
+
+Can one decide point by point whether a material law can be obtained
+by mixing prescribed phases? Theorem~1.1 relates this local
+test to the existence of a single sequence of mixtures. Theorem~1.2 studies a
+different limitation of periodic approximation. In its two-phase example,
+the homogenized energy at zero is zero, yet every finite choice of periods
+leaves a positive gap, even after quasiconvexification.
+
+\topic{What Lean proves.}
+The package contains \textbf{eighteen formal statements}. Fifteen require
+no additional result from the literature. These include the continuity
+theorem for homogenization, both uniform approximation results, all seven
+parts of the two-phase example and the sharp $J^{-4}$ rate for the error
+when only periods up to $J$ are allowed.
+
+\topic{What remains conditional.}
+Lean proves that every realizable law passes the local test. Constructing
+a realizing sequence from the local test still uses one assumption,
+\emph{localized $\Gamma$-compactness with integral representation and
+strong $L^p$ recovery} (\usesHone). The same assumption enters the equality of the
+two closure classes and the equivalence in Corollary~6.3.
+
+\topic{Who formalised the results.}
+Claude Fable~5.2, Claude Opus~5.5, Codex and GPT-6.2 Sol contributed
+Lean proofs. The \hyperref[sec:audits]{contributor list} identifies who
+formalised each group of results, who reviewed the arguments and which
+proofs draw on other Lean projects.
+
+\topic{What was checked.}
+Lean and the independent checker Nanoda accepted the proof of the conjunction
+\lean{GClosureMain.main_goal}. The three conditional statements are
+implications. M.~Barchiesi reviewed the definitions and the precise
+hypotheses of the paper. The \hyperref[sec:correspondence]{citation checks}
+explain how the literature supports H1.
+
+\medskip
+{\large\bfseries\color{navy}Reading guide\par}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}r@{}}
+\toprule
+Topic & Page\\
+\midrule
+\route{sec:notation}{The energy, the cell problem and the two closure classes}
+\route{sec:key}{The nine auxiliary results H1--H9 and their status}
+\route{sec:assumed}{Which implications require H1, and why}
+\route{sec:statements}{All eighteen statements and their Lean names}
+\route{sec:differences}{Where the formal proofs differ from the paper}
+\route{sec:audits}{Contributors, reviews and adapted Lean code}
+\route{sec:coverage}{Detailed proofs, partial results and omissions}
+\route{sec:conventions}{Conventions and scope of the formalisation}
+\route{sec:correspondence}{Correspondence with the paper and checks of the cited results}
+\route{sec:build}{Files, verification results and commands}
+\bottomrule
+\end{tabular*}
+
+\clearpage
+\section{The mathematical setting}\label{sec:notation}
+
+Roman numerals label sections of this report. Arabic section, theorem and
+equation numbers refer to the paper. The definitions are in \texttt{Statements.lean}.
+
+\subsection*{Densities and convergence}
+
+Write $Q=(0,1)^n$, take $1<p<\infty$ and let $\xi\in\R^{m\times n}$.
+The class $\cF(\alpha,p,\Omega)$ consists of nonnegative Carath\'eodory
+densities $f(x,\xi)$ on a bounded open set $\Omega$, with common positive
+growth constants $\alpha_1,\alpha_2,\alpha_3$. For almost every $x$ and all
+$\xi$,
+\[
+ \alpha_1|\xi|^p-\alpha_2 \le f(x,\xi)\le \alpha_3(1+|\xi|^p).
+\]
+Here $|\xi|$ is the Frobenius norm. Write $\cF(\alpha,p)$ for the continuous
+densities independent of $x$. For an open set $A\subseteq\Omega$, put
+\[
+ F_f^A(u)=\int_A f(x,\nabla u(x))\,dx,\qquad
+ u\in W^{1,p}(A;\R^m).
+\]
+We use sequential $\Gamma$-convergence for the weak $W^{1,p}$ topology.
+The lower bound holds along every subsequence of densities and every
+weakly convergent sequence of maps. Each target map must admit a weakly
+convergent recovery sequence attaining the upper bound. In \emph{localized}
+convergence the same densities give the limit on every open subset.
+
+\subsection*{Periodic cells}
+
+For a $Q$-periodic density $f$ and an integer $L\ge1$ define
+\[
+ c_L(f,\xi)=\inf_{\varphi\in W^{1,p}_{\per}(LQ;\R^m)}
+   \frac{1}{L^n}\int_{LQ}f(x,\xi+\nabla\varphi(x))\,dx,
+ \qquad f_{\hom}(\xi)=\inf_{L\ge1}c_L(f,\xi).
+\]
+The first energy (\lean{cellEnergy}) fixes the period of the correction to
+an affine map. The second (\lean{homogenizedEnergy}) allows all positive integer periods.
+A function $V(\xi)$ is \emph{quasiconvex} if a Lipschitz perturbation vanishing outside
+$Q$ cannot lower the energy of an affine map (p.~\pageref{sec:qctest}).
+
+\subsection*{Mixtures and closure}
+
+Fix phase energies $W^{(1)},\ldots,W^{(N)}\in\cF(\alpha,p)$. A measurable
+phase map $\chi$ gives the mixture $W_\chi(x,\xi)=W^{(\chi(x))}(\xi)$.
+For a fraction vector $\theta$ with nonnegative entries summing to one,
+three classes enter the argument.
+\begin{description}[leftmargin=1.75cm,style=multiline]
+\item[$P_\theta$] Homogenized densities of periodic mixtures with fractions \emph{exactly} $\theta$ on $Q$.
+\item[$G_\theta$] Densities in $\cF(\alpha,p)$ that are pointwise limits,
+      at every matrix, of a sequence in $P_\theta$.
+\item[$\cG_\theta(\Omega)$] Densities in $\cF(\alpha,p)$ realized as
+      localized $\Gamma$-limits of mixtures on $\Omega$, whose phase indicators
+      converge weak-star in $L^\infty$ to the fractions $\theta_i$.
+\end{description}
+For variable fractions $\theta(x)$ and density $W^*(x,\xi)$, the local test
+is $W^*(x,\cdot)\in G_{\theta(x)}$ for almost every $x$.
+
+\clearpage
+\section{The nine auxiliary results}\label{sec:key}
+
+H1--H9 label auxiliary results used in the paper or in the Lean proofs.
+The eighteen propositions in \lean{MainGoal} are listed separately on
+pp.~\pageref{sec:statements}--\pageref{sec:example}. The last column links
+to the discussion of each result. For H1--H8 take $1<p<\infty$ and the
+growth data on p.~\pageref{sec:notation}, except where specified below.
+
+\begingroup\small
+\renewcommand{\arraystretch}{1.08}
+\begin{longtable}{@{}p{.055\linewidth}>{\raggedright\arraybackslash}p{.76\linewidth}@{\hspace{.022\linewidth}}>{\raggedright\arraybackslash}p{.13\linewidth}@{}}
+\toprule
+ & Mathematical statement and Lean name & Status\\
+\midrule
+\endhead
+\hrow{H1}{Localized compactness.}{Every sequence admits a subsequence and a
+density in the same class that give the $\Gamma$-limit on \emph{every} open subset.
+Recovery sequences also converge strongly in $L^p$.
+\newline\entry{LocalizedGammaCompactnessStrong}}
+& \textcolor{partamber}{\textbf{Assumed}}\newline\hyperref[sec:assumed]{p.~\pageref*{sec:assumed}}\\\addlinespace[4pt]
+\hrow{H2}{Periodic homogenization.}{For fixed periodic $f$ and every
+sequence of natural numbers $j_k\to\infty$, the densities $f(j_k x,\xi)$ give
+$\Gamma$-limit $f_{\hom}$ on every bounded open set. This limit is
+quasiconvex and belongs to $\cF(\alpha,p)$.
+\newline\entry{periodicHomogenization_of_compactness}}
+& \textcolor{partamber}{\textbf{From H1}}\newline\hyperref[sec:periodic]{p.~\pageref*{sec:periodic}}\\\addlinespace[4pt]
+\hrow{H3}{Stability under pointwise convergence.}{Suppose $V_k,V$ belong
+to the same class and $V_k(x,\cdot)$ is quasiconvex almost everywhere.
+If $V_k(x,\xi)\to V(x,\xi)$ for every $\xi$ on a common full-measure set,
+then $F_{V_k}^A$ $\Gamma$-converges to $F_V^A$ for every open $A\subseteq\Omega$.
+\newline\entry{quasiconvexStability}}
+& \textcolor{okgreen}{\textbf{Proved}}\newline\hyperref[sec:stability]{p.~\pageref*{sec:stability}}\\\addlinespace[4pt]
+\hrow{H4}{Diagonal selection on one box.}{If $F_{\ell,j}$ has row
+$\Gamma$-limit $G_\ell$ and $G_\ell$ has $\Gamma$-limit $H$, there are
+thresholds $J_\ell$ such that \emph{every} diagonal satisfying
+$j_\ell\ge J_\ell$ for all large $\ell$ has $\Gamma$-limit $H$.
+\newline\entry{gammaDiagonalProperty}}
+& \textcolor{okgreen}{\textbf{Proved}}\newline\hyperref[sec:diagonal]{p.~\pageref*{sec:diagonal}}\\\addlinespace[4pt]
+\hrow{H5}{Freezing.}{For $f(x,\cdot)$ quasiconvex almost everywhere,
+at almost every $x_0$ the densities $f(x_0+\rho_k y,\xi)$ give
+$\Gamma$-limit $f(x_0,\xi)$ on $Q$ for every positive sequence
+$\rho_k\to0$. This follows from H3.
+\newline\entry{freezingLemma}}
+& \textcolor{okgreen}{\textbf{Proved}}\newline\hyperref[sec:freezing]{p.~\pageref*{sec:freezing}}\\\addlinespace[4pt]
+\hrow{H6}{Quasiconvexity of effective densities.}{If a single density $f$
+in the same class represents the $\Gamma$-limit on every open subset,
+then $f(x,\cdot)$ is quasiconvex for almost every $x$.
+\newline\entry{effectiveDensityQuasiconvex}}
+& \textcolor{okgreen}{\textbf{Proved}}\newline\hyperref[sec:effective]{p.~\pageref*{sec:effective}}\\\addlinespace[4pt]
+\hrow{H7}{Uniform local Lipschitz bound.}{One $C=C(m,n,p,\alpha_3)$ works for all
+continuous quasiconvex $V$ satisfying $0\le V(\xi)\le\alpha_3(1+|\xi|^p)$.
+For all $\xi,\eta$,
+$|V(\xi)-V(\eta)|\le C(1+|\xi|^{p-1}+|\eta|^{p-1})|\xi-\eta|$.
+\newline\entry{quasiconvexLocallyLipschitz}}
+& \textcolor{okgreen}{\textbf{Proved}}\newline\hyperref[sec:lipschitz]{p.~\pageref*{sec:lipschitz}}\\\addlinespace[4pt]
+\hrow{H8}{Integral compactness on the unit cube.}{Every sequence of periodic
+densities has a subsequence with a $\Gamma$-limit on $Q$ represented by
+a nonnegative periodic Carath\'eodory density with upper $p$-growth.
+Lean uses a finite cover in place of this step for both corollaries of
+Section~7.}
+& \textbf{Bypassed}\newline\hyperref[sec:finite]{p.~\pageref*{sec:finite}}\\\addlinespace[4pt]
+\hrow{H9}{Planar geometric rigidity.}{On each nonempty bounded open convex
+$U\subset\R^2$, every $w\in W^{1,2}(U;\R^2)$ admits a rotation $R\in\SO(2)$
+with $\|\nabla w-R\|_{L^2(U)}^2\le C(U)\|\dist(\nabla w,\SO(2))\|_{L^2(U)}^2$.
+\newline\entry{geometricRigidity}}
+& \textcolor{okgreen}{\textbf{Proved}}\newline\hyperref[sec:rigidity]{p.~\pageref*{sec:rigidity}}\\
+\bottomrule
+\end{longtable}
+\endgroup
+\topic{How to read the status column.}
+Only H1 remains a premise. Lean derives H2 from H1 and proves H3--H7
+and H9 independently of H1. H8 is neither assumed nor proved.
+H1 belongs to \lean{GClosureStatements} and the seven theorems to
+\lean{GClosureMain}.
+
+\clearpage
+\section{Where localized compactness enters}\label{sec:assumed}
+
+\textbf{H1. Localized compactness with strong recovery.}
+Fix $1<p<\infty$, a bounded open set $\Omega\subseteq\R^n$ and a sequence
+$f_k\in\cF(\alpha,p,\Omega)$. The proposition
+\lean{LocalizedGammaCompactnessStrong} in \texttt{Statements.lean} asks for
+one strictly increasing $\sigma\colon\mathbb N\to\mathbb N$ and one density
+$f\in\cF(\alpha,p,\Omega)$ that work simultaneously on every open
+$A\subseteq\Omega$.
+
+Write $F_g^A(u)=\int_A g(x,\nabla u(x))\,dx$. For each such $A$ the
+functionals $F_{f_{\sigma(k)}}^A$ must $\Gamma$-converge sequentially to
+$F_f^A$ in the weak topology of $W^{1,p}(A;\R^m)$. Moreover, for every
+$u$ in that space there must be a sequence $v_k$ with
+\[
+ v_k\rightharpoonup u\ \text{in }W^{1,p},\qquad
+ v_k\to u\ \text{in }L^p,\qquad
+ \limsup_{k\to\infty}F_{f_{\sigma(k)}}^A(v_k)\le F_f^A(u).
+\]
+The recovery sequence may depend on $A$ and $u$. The choice of $\sigma$
+and $f$ precedes both. This order of quantifiers is part of H1.
+The strong convergence concerns the maps. The gradients need only converge
+weakly in $L^p$. For the derivation from Braides's compactness theorem,
+see p.~\pageref{sec:correspondence}.
+
+\subsection*{Three statements, each with a direction proved without H1}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.225\linewidth}>{\raggedright\arraybackslash}p{.365\linewidth}>{\raggedright\arraybackslash}p{.355\linewidth}@{}}
+\toprule
+Result & Proved without H1 & Requires H1 in Lean\\
+\midrule
+Theorem 1.1\newline Constant fractions &
+$\cG_\theta(\Omega)\subseteq G_\theta$.\newline Periodize a realization on $Q$
+and correct its fractions. &
+$G_\theta\subseteq\cG_\theta(\Omega)$.\newline Realize a pointwise limit of
+homogenized mixtures.\\\addlinespace[6pt]
+Theorem 1.1\newline Variable fractions &
+(i) $\Rightarrow$ (ii). Freeze a localized limit at almost every point
+to obtain the local test. &
+(ii) $\Rightarrow$ (i). Construct a sequence on $\Omega$ from the
+almost-everywhere local test.\\\addlinespace[6pt]
+Corollary 6.3\newline Unit cube &
+A localized realization gives convergence on $Q$ itself. A realization
+on $Q$ alone gives membership in $G_\theta$. &
+Pass from membership in $G_\theta$ to a localized realization on $Q$ by
+the reverse inclusion above.\\
+\bottomrule
+\end{tabular}
+
+\topic{How the reverse inclusion works.}
+For each periodic mixture, H1 implies the homogenization theorem H2.
+Stability (H3) then gives convergence of the row limits. Diagonal
+selection (H4) gives one sequence on a countable family of rational boxes.
+H1 enters again to obtain convergence on \emph{all} open subsets.
+Domain independence transfers the result from $Q$ to $\Omega$.
+
+\topic{How the local test is used.}
+For (i) $\Rightarrow$ (ii), quasiconvexity (H6), freezing (H5) and
+diagonal selection (H4) reduce the question to the whole cube.
+For (ii) $\Rightarrow$ (i), one uses the class identity on small boxes and
+H1 to take limits of the assembled mixtures. H6 and the uniform Lipschitz
+bound (H7) extend convergence from a dense set of matrices. H3, H4 and H1
+then give the required localized limit.
+
+\topic{What Corollary 6.3 guarantees.}
+The converse produces a localized realization. The sequence may differ
+from the one that originally gave convergence on the whole cube.
+
+
+\clearpage
+\section{The eighteen formal statements}\label{sec:statements}
+
+Each row names one proposition in \lean{GClosureStatements.MainGoal}.
+The conjunction has no outer premise. Three propositions have the
+form $\mathrm{H1}\Rightarrow\text{conclusion}$ for the given growth data.
+The last column lists additional results from the literature required
+as hypotheses. All ordinary assumptions on the data still apply.
+
+\subsection*{Homogenization and local closure}
+In Theorem~2.1 the $f_k$ are periodic with common two-sided growth.
+The periodic limit density $f$ needs only upper growth. The closure
+results use a nonempty bounded open $\Omega$ and, except for domain
+independence, $n>0$. Variable fractions are measurable and sum to one
+almost everywhere.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.54\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}@{}}
+\toprule
+Statement & Content & Premise\\
+\midrule
+\endhead
+\lean{Theorem_2_1} &
+\textbf{Theorem 2.1}, under $\Gamma$-convergence on the unit cube $Q$,
+$(f_k)_{\hom}(\xi)\to f_{\hom}(\xi)$ and $c_j(f_k,\xi)\to c_j(f,\xi)$ for
+every $\xi$ and every period $j\ge1$. & none\\\addlinespace[3pt]
+\lean{Corollary_2_2} &
+\textbf{Corollary 2.2}, if the limit density $W^*$ does not depend on $x$,
+then $(f_k)_{\hom}(\xi)\to W^*(\xi)$, and likewise at every fixed period. &
+none\\\addlinespace[3pt]
+\lean{DomainIndependence} &
+\textbf{Section 6}, $\cG_\theta(\Omega)$ is the same for all nonempty bounded
+open sets $\Omega$. & none\\\addlinespace[3pt]
+\lean{Theorem_1_1_inclusion} &
+\textbf{Theorem 1.1}, inclusion $\cG_\theta(\Omega)\subseteq G_\theta$. &
+none\\\addlinespace[3pt]
+\lean{Theorem_1_1_identity} &
+\textbf{Theorem 1.1}, identity (6.6), $\cG_\theta(\Omega)=G_\theta$. &
+\usesHone\\\addlinespace[3pt]
+\lean{Theorem_1_1_local} &
+\textbf{Theorem 1.1} (i) $\Leftrightarrow$ (ii). The function $W^*$ is the density of a
+localized $\Gamma$-limit of mixtures with local fractions $\theta$ if and only
+if $W^*(x,\cdot)\in G_{\theta(x)}$ for almost every $x$. & \usesHone\\\addlinespace[3pt]
+\lean{Corollary_6_3_closure} &
+\textbf{Corollary 6.3} (first step of the converse). A
+realization on the whole cube $Q$ gives $W^*\in G_\theta$. & none\\\addlinespace[3pt]
+\lean{Corollary_6_3} &
+\textbf{Corollary 6.3}, $W^*\in\cG_\theta(Q)$ if and only if there is a
+realization on the whole cube. & \usesHone\\\addlinespace[3pt]
+\lean{Corollary_7_1} &
+\textbf{Corollary 7.1} (7.1). Let $n>0$ and $1<p<\infty$.
+For every $\varepsilon>0$ there is $L_0$ with
+$c_L(f,\xi)\le f_{\hom}(\xi)+\varepsilon\max\{1,|\xi|^p\}$ for all
+$L\ge L_0$, all periodic $f\in\cF(\alpha,p,Q)$ and all $\xi$. & none\\\addlinespace[3pt]
+\lean{Corollary_7_2} &
+\textbf{Corollary 7.2} (7.3). Assume $n>0$ and the hypotheses of
+Theorem~2.1. Both convergences are uniform for $|\xi|\le R$, and the
+cell energies converge uniformly over $j\ge1$. & none\\
+\bottomrule
+\end{longtable}
+
+\topic{Why Theorem 2.1 is independent of H1.}
+Theorem~2.1 starts with a given $\Gamma$-limit on $Q$ and deduces
+convergence of the cell energies. H2 asks for the existence and
+identification of the limit of the rescaled densities $f(j_k x,\xi)$.
+In fact the proof of H2 uses Corollary~2.2.
+
+\clearpage
+\subsection*{The two-phase example and the sharp rate}\label{sec:example}
+
+Take $m=n=2$, $p=4$. Regard a complex number as a real column and put
+\[
+ z=e^{2\pi i\sqrt2},\qquad d=z-1,\qquad P_+=(d\mid zd),\qquad P_-=(zd\mid d).
+\]
+For a matrix $B=(B_1\mid B_2)$ let $D(B)=B_2-\mathbb J B_1$, where
+$\mathbb J$ is the positive quarter-turn. The phase energies are
+\[
+ g(B)=|D(B)|^2+|D(B)|^4+(\det B-1)^2,\qquad W_\pm(A)=g(AP_\pm^{-1}).
+\]
+The mixture $f$ uses $W_-$ on integer translates of $0<x_1<x_2<1$ and
+$W_+$ elsewhere. Write $\cQ$ for the quasiconvex envelope and set
+\[
+ \delta_L=\inf_\xi c_L(f,\xi),\qquad b_J(\xi)=\min_{1\le j\le J}c_j(f,\xi).
+\]
+Thus $\delta_L$ allows any slope at one fixed period, while $b_J$ fixes
+the slope and selects the best period up to $J$. The distance
+$\dist(\sqrt2 L,\Z)$ measures the error in replacing $\sqrt2 L$
+by its nearest integer.
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.32\textwidth}>{\raggedright\arraybackslash}p{0.50\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}@{}}
+\toprule
+Statement & Content & Premise\\
+\midrule
+\endhead
+\lean{Theorem_1_2_constituents} &
+\textbf{Theorem 1.2}, $W_\pm$ belong to a common class $\cF(\alpha,4)$, are
+frame-indifferent and polyconvex. The partition $\chi$ is measurable and
+1-periodic, with both fractions equal to $1/2$. & none\\\addlinespace[3pt]
+\lean{Theorem_1_2_hom_zero} &
+\textbf{Theorem 1.2}, $f_{\hom}(0)=0$. & none\\\addlinespace[3pt]
+\lean{Theorem_1_2_attained} &
+\textbf{Theorem 1.2}, for every $L\ge1$ the minimum $\delta_L$ of (8.5) is
+attained by a slope and a periodic corrector. & none\\\addlinespace[3pt]
+\lean{Theorem_1_2_upper} &
+\textbf{Theorem 1.2}, right inequalities of (1.3),
+$\delta_L\le c_L(f,0)\le C\dist(\sqrt2L,\Z)^2/L^2$, and
+$c_L(f,0)\le C/L^2$. & none\\\addlinespace[3pt]
+\lean{Theorem_1_2_lower} &
+\textbf{Theorem 1.2}, left inequality of (1.3),
+$c\,\dist(\sqrt2L,\Z)^2/L^2\le\delta_L$. & none\\\addlinespace[3pt]
+\lean{Theorem_1_2_positive} &
+\textbf{Theorem 1.2}, $0<\delta_L<\infty$ for every $L\ge1$. & none\\\addlinespace[3pt]
+\lean{Theorem_1_2_envelope} &
+\textbf{Theorem 1.2}, $\delta_L\le c_L(f,\xi)$ and
+$\delta_L\le\cQ[c_L(f,\cdot)](\xi)$ for all $L\ge1$ and all $\xi$.
+Also $0<\min_{1\le j\le J}\delta_j\le\cQ[b_J](0)$ for all $J\ge1$. & none\\\addlinespace[3pt]
+\lean{Corollary_8_4} &
+\textbf{Corollary 8.4}, $c/J^4\le\cQ[b_J](0)\le b_J(0)\le C/J^4$
+for all $J\ge1$, with $c,C>0$ independent of $J$. & none\\
+\bottomrule
+\end{longtable}
+
+
+\topic{Why the finite-period gap persists.}
+Attainment and exact rigidity give $\delta_L>0$ without H9.
+The constant $\min_{1\le j\le J}\delta_j$ is a quasiconvex minorant of $b_J$.
+Quantitative rigidity (H9) gives the lower rate in Corollary~8.4.
+The other two inequalities there are independent of H9.
+
+
+\clearpage
+\section{Where the proofs differ from the paper}\label{sec:differences}
+
+Each comparison pairs a step in the paper with the argument used in Lean.
+The proof guide begins on p.~\pageref{sec:coverage}. The references for
+compactness and diagonal selection are discussed on p.~\pageref{sec:correspondence}.
+
+\comparison{Lemma 3.1. Choosing a common bound for the slopes}
+{Dyadic averaging selects a truncation level. The estimate holds for all
+periods at once.}
+{Smooth approximation on the torus, diagonal selection of a scalar bound,
+a maximal function estimate and one Lipschitz truncation first give a
+subsequence. A contradiction argument gives uniformity in the period
+and density at a fixed slope.}
+
+\comparison{Theorem 2.1. The lower bound at a fixed period}
+{Normalize the mean of the correctors and use coercivity and the periodic
+Poincar\'e inequality.}
+{The comparison for varying periods already gives the homogenized lower
+bound. Apply it to a constant sequence of periods to obtain the fixed-period
+bound as well.}
+
+\comparison{Corollary 2.2. Lower semicontinuity of the limit}
+{Use the metric formulation of $\Gamma$-convergence.}
+{Argue directly from sequential $\Gamma$-convergence by a diagonal
+selection using the boundary modification of Lemma~5.2.}
+
+\comparison{Lemma 6.2. Selecting a diagonal}
+{Use metrizability of $\Gamma$-convergence, citing Dal~Maso,
+Theorem~10.22(a).}
+{Compare energies uniformly on bounded Sobolev sets to obtain eventual
+thresholds on one box (H4). Combine finitely many thresholds at each
+stage for the countable family needed in Theorem~1.1.}
+
+\comparison{Theorem 1.1. Constructing a mixture from the local test}
+{Use Lusin and Scorza--Dragoni to approximate the density. Outside the
+selected cubes identify the remaining density as $\cQ W^{(1)}$.}
+{Approximate on a countable dense set of matrices and extend by H7.
+Keep the subsequential density supplied by H1 on the remainder.
+H6 supplies the quasiconvexity required for stability.}
+
+\comparison{Theorem 1.1. Identifying the limit and controlling fractions}
+{Use Lebesgue differentiation. In (6.7) the changed volume equals half
+the sum of the absolute fraction errors. Equation (6.9) controls an
+integrated supremum over slopes.}
+{Use uniqueness of measures from integrals on rational boxes and the
+strong recovery in H1. The full sum of the fraction errors bounds the
+changed volume. Componentwise $L^1$ convergence of the fractions suffices,
+together with convergence on the dense set of slopes.}
+
+\clearpage
+\subsection*{Uniform estimates and the two-phase example}
+
+\comparison{Corollaries 7.1 and 7.2. Reducing the problem to finitely many periods}
+{For (7.2), extract a subsequence with an integral $\Gamma$-limit on
+$Q$ by integral compactness (H8).}
+{Cover bounded-slope maps on a tile, together with two energy values,
+by finitely many small balls. Matching tiles transfers a good period
+from one density to another. Section~\ref{sec:finite} explains why this
+proves (7.2) without H8.}
+
+\comparison{Corollary 7.1. Modifying a corrector at the boundary}
+{Multiply a mean-zero corrector by $\min\{1,\dist(x,\partial(LQ))/j\}$
+and use Poincar\'e's inequality on $jQ$.}
+{First obtain a Lipschitz corrector by Lemma~3.1. With $d$ the distance
+to the complement of $LQ$, clamp each component $u(x)$ to the interval
+$[u(0)-M d(x),u(0)+M d(x)]$.}
+
+\comparison{Lemma 8.1. Attainment and strict positivity}
+{The direct method uses weak continuity of determinants, citing
+Dacorogna. The description of the zero-energy maps rules out a
+zero-energy competitor.}
+{Prove weak continuity of the planar Jacobian in the needed case.
+Use bounded phase-dependent coefficients on the whole cell.
+Exact rigidity and the chain of triangles exclude zero energy directly,
+without classifying all zero-energy maps.}
+
+\comparison{Lemma 8.3. Passing from one triangle to the next}
+{Use Poincar\'e and a trace inequality on each triangle to compare the
+rotations across a shared edge.}
+{Test the curl-free identity against a fixed bump across the edge.
+An area-preserving shear reduces the diagonal edge to a vertical one.
+An affine change of variables allows H9 to be applied on one reference
+triangle with a single constant.}
+
+\comparison{Corollary 8.4. Finding a period with small arithmetic error}
+{Use Pell convergents to approximate $\sqrt2$ and obtain the upper
+rate for the best period up to $J$.}
+{Apply Dirichlet's theorem in Mathlib. For $d_j=\dist(\sqrt2 j,\Z)$,
+choose $1\le j\le J$ with $d_j\le1/(J+1)$. For a nearest integer $k$,
+$|2j^2-k^2|\ge1$ gives $d_j\ge1/(4j)$, so $j\ge J/4$.}
+
+The arithmetic bounds give
+\[
+ \frac{1}{16J^4}\le\min_{1\le j\le J}\frac{d_j^2}{j^2}\le\frac{16}{J^4}.
+\]
+Combined with the two bounds in (1.3), they explain why the same
+power of $J$ controls both $b_J(0)$ and its quasiconvex envelope at zero.
+
+
+\clearpage
+\section{Contributors and sources of the Lean code}\label{sec:audits}
+
+\topic{Mathematical work.}
+M.~Barchiesi wrote the paper with AI assistance and reviewed the
+definitions and precise hypotheses. He credits \mbox{ChatGPT~6 Astra}
+with help on the local theorem and \mbox{ChatGPT~6.2 Astra} with the
+two-phase example. Claude Fable~5.2, ChatGPT~6.2 Astra and
+ChatGPT~6.3 Astra simplified the arguments. The author attributes
+most of the proofs and text to these systems.
+
+\subsection*{Formalisation and review}
+
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.28\linewidth}>{\raggedright\arraybackslash}p{.68\linewidth}@{}}
+\toprule
+Area & Contributors and roles\\
+\midrule
+Lean statements and proofs &
+Claude Fable~5.2 and Claude Opus~5.5 developed the formal definitions,
+theorem statements and proofs. Opus also checked the restrictions on
+the exponent $p$.\\\addlinespace[6pt]
+Uniform approximation and the sharp rate &
+A GPT-6.3 Astra Ultra reviewer proposed the finite-cover argument for
+(7.2). Codex formalised it and proved Corollary~8.4 using Dirichlet's
+theorem.\\\addlinespace[6pt]
+Diagonal selection and Lipschitz continuity &
+Codex worked with GPT-6.2 Sol on H4 and GPT-6.2 Sol Max on H7.
+Gemini~4 Neon High reviewed both proof strategies.\\\addlinespace[6pt]
+Stability, freezing and quasiconvexity &
+Codex and GPT-6.2 Sol Max proved stability (H3), derived freezing (H5)
+from H3 and proved quasiconvexity of effective densities (H6).
+Gemini~4 Carbon High reviewed the scale quantifiers, exceptional sets,
+order of limits and boundary gluing.\\\addlinespace[6pt]
+Periodic homogenization and rigidity &
+Codex and GPT-6.2 Sol Max derived H2 from H1 and proved planar rigidity
+(H9). Gemini~4 Carbon High reviewed the rescaling, exceptional sets,
+complex analysis and changes of area.\\\addlinespace[6pt]
+Review of statements and verification &
+GPT-6.3 Astra compared the formal statements with the paper.
+GPT-6.3 Astra Ultra and GPT-6.2 Sol Max examined the definitions,
+proof coverage, sources for the hypotheses and verification tools.\\
+\bottomrule
+\end{tabular}
+
+\subsection*{Proofs adapted from other Lean projects}
+Mathlib is the sole direct Lake dependency. Source headers and accompanying
+licences identify the following contributions.
+\begin{itemize}
+\item Will (Ziang) Li's \emph{RiemannDynamics} supplies the local Weyl
+lemma, weak derivative and Wirtinger lemmas, weak compactness in Hilbert
+spaces and Mazur's lemma.
+\item Alejandro Soto Franco's \emph{EllipticPDE} supplies the Rellich
+embedding used for $L^2$ compactness of bounded sequences in $H^1_0$
+on bounded open sets, including $H^1$-bounded functions with compact
+support in the domain. The \emph{Carleson} contributors supply the
+weak type $(1,1)$ maximal function estimate.
+\item Scott Armstrong's \emph{CoarseGraining} is used in
+\texttt{TorusSlicing.lean}, \texttt{SobolevGluing.lean} and
+\texttt{SmoothBoxCutoff.lean}. The first also uses
+\emph{AVAnomalousDiffusion}.
+\end{itemize}
+
+
+\clearpage
+\section{Proof guide for Theorem 2.1 and Corollary 2.2}\label{sec:coverage}
+
+\subsection{The statement}
+
+Vector-valued Sobolev maps are pairs of a map and its distributional
+gradient. The weak derivative predicate expresses the test-function
+identity. The Sobolev and corrector definitions separately require
+$L^p$ membership. Weak convergence is that of the product of $L^p$
+spaces. Densities are nonnegative periodic Carath\'eodory
+functions, in the class $\cF(\alpha,p,Q)$ for the sequence and with upper
+growth only for the limit. Energies take values in $[0,\infty]$.
+$\Gamma$-convergence is sequential, in weak $W^{1,p}$ of the unit cube.
+Correctors are in $W^{1,p}_{\per}(LQ)$, with a gradient that is
+distributional on all of $\R^n$. The periodicity convention concerns
+representatives (Section~\ref{sec:conventions}).
+
+\subsection{Coverage of the proof}
+
+The proof uses two comparison estimates, a lower one along
+every subsequence and every choice of periods and an upper one at a fixed
+period, from which the two limits follow by bookkeeping
+(\lean{tendsto_energies_of_comparisons}).
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.23\textwidth}p{0.11\textwidth}>{\raggedright\arraybackslash}p{0.60\textwidth}@{}}
+\toprule
+Paper & Status & Lean development\\
+\midrule
+\endhead
+Lemma 3.1 (bounded-slope replacement) & \inpart &
+The sequential form passes to a subsequence
+(\lean{exists_bounded_slope_replacement_varying}). The uniform form
+(\lean{exists_uniform_bounded_slope_replacement}) fixes the slope and an
+energy bound and is uniform in the period and density. Dependence of
+$M_\varepsilon$ on $\xi$ through $|\xi|$ alone is not formalised.\\[3pt]
+Lemma 4.1 (uniform epi-liminf) & \inpart &
+\lean{sobolev_uniform_epiliminf} uses a fixed centre and componentwise
+bounds. The error $\eta_k\to0$ need not be decreasing in its statement.\\[3pt]
+Proposition 5.1 & \proved &
+\lean{lowerComparison_of_gammaConverges}, with the tilewise assembly
+\lean{exists_periodicCorrector_of_tile_maps}.\\[3pt]
+Lemma 5.2 (boundary modification) & \inpart &
+\lean{exists_boundary_modified_recovery_strong} constructs a recovery
+sequence from $\Gamma$-convergence and concludes strong $L^p$ convergence.
+Its statement omits weak $W^{1,p}$ convergence.\\[3pt]
+Proposition 5.3 & \proved &
+The second half of \lean{Theorem_2_1} combines
+\lean{LowerComparison.eventually_cell} and
+\lean{upperComparison_of_gammaConverges} at each fixed period.\\[3pt]
+Theorem 2.1 & \proved &
+\lean{Registry.homogenization_continuity}.\\[3pt]
+Corollary 2.2 & \proved &
+\lean{Registry.homogeneous_effective_density}, from
+\lean{homogenization_continuity_homogeneous}.\\
+\bottomrule
+\end{longtable}
+
+\clearpage
+\section{Local closure and uniform approximation}
+
+\subsection{Local closure without H1}
+
+Start with a sequence of mixtures whose limit is known on every open
+subset. For constant fractions the task is to approximate its density by
+periodic mixtures of exactly those fractions. For variable fractions the
+first task is to recover a constant problem at almost every point.
+
+\begin{itemize}
+\item The inclusion $\cG_\theta(\Omega)\subseteq G_\theta$
+      (\lean{localizedGClass_subset_periodicClosure_of_isOpen}). It uses the
+      correction to exact volume fractions on sets of vanishing measure
+      (\lean{exists_exact_fraction_correction'}) and the stability of the
+      homogenized densities under changes of the phases on small periodic
+      sets (\lean{tendsto_homogenizedEnergy_mixture_sub}), which rests on
+      Lemma~3.1.
+\item The independence of $\cG_\theta(\Omega)$ from $\Omega$
+      (\lean{localizedGClass_domain_independence}).
+\item The forward implication (i) $\Rightarrow$ (ii) in Theorem~1.1
+      (\lean{ae_mem_periodicClosureClass_of_isEffectiveDensity}).
+      Theorems H6 and H5 give quasiconvexity and freezing at almost
+      every point. The diagonal argument then realizes the frozen density.
+\item The first step of the converse in Corollary~6.3 on the unit cube\\*
+      (\lean{mem_periodicClosureClass_of_gammaConvergesOn_unitCube}).
+\end{itemize}
+
+The library proves part of Lemma~6.1. If two sequences of periodic mixtures
+of the same phases differ on sets of vanishing measure, the difference of
+their homogenized energies tends to zero at each fixed slope. A common limit
+follows if either sequence converges. The quantitative estimate (6.5),
+uniform in the period, remains outside the formalisation.
+
+\subsection*{How the auxiliary proofs fit together}\label{sec:qctest}
+
+Quasiconvexity is the common ingredient. In Lean, $V$ is quasiconvex if
+for every $\xi$ and every Lipschitz $\varphi\colon\R^n\to\R^m$ vanishing
+outside $Q$, whenever the integrand is integrable,
+\[
+   V(\xi)\le\int_Q V(\xi+\nabla\varphi(y))\,dy .
+\]
+This says that a perturbation with zero boundary values cannot lower
+the energy of an affine map. The following three steps explain the role
+of this condition in passing to a local test.
+
+\topic{1. Recognise a limit density.}
+H6 starts from the given localized limit. It obtains lower semicontinuity
+on boxes and tests with fast oscillations to prove quasiconvexity at almost
+every point. This step requires neither a compactness assumption nor
+a freezing theorem.
+
+\topic{2. Zoom in at a point.}
+H7 controls changes of the matrix variable uniformly over the densities.
+H3 uses this control to prove stability. In the proof of H5 it lets one
+pass from a countable dense set to every matrix. Applying H3 on the
+rescaled cube then identifies the frozen limit.
+
+\topic{3. Choose one sequence.}
+The blow-up scale and the index of the mixture give two limits.
+H4 supplies a threshold in each row. Increasing these thresholds also
+enforces the required weak-star convergence of the fractions.
+The resulting sequence on $Q$ gives membership in $G_{\theta(x)}$
+by the whole-cube result above.
+
+\clearpage
+\subsection{H4. The single-box diagonal property}\label{sec:diagonal}
+
+On an open box $U$ with $1<p<\infty$, take integral functionals $F_{\ell,j}$,
+$G_\ell$ and $H$ with densities in the same growth class. Suppose that
+$F_{\ell,j}$ $\Gamma$-converges to $G_\ell$ along each row as $j\to\infty$
+and that $G_\ell$ $\Gamma$-converges to $H$ as $\ell\to\infty$. The theorem
+\lean{GClosure.Registry.gammaDiagonalProperty} gives thresholds $J(\ell)$
+such that $F_{\ell,j(\ell)}$ $\Gamma$-converges to $H$ for every choice
+with $j(\ell)\ge J(\ell)$ eventually. Its proof in
+\path{GClosure/LocalClosure/GammaDiagonal.lean} has three steps.
+
+\emph{Weak compactness.} A countable dense sequence of continuous linear functionals on the
+Sobolev $L^p$ data gives scalar tests that detect weak convergence on
+norm-bounded sequences. The test values carry the metrizable product
+topology. Scalar $L^p$ subsequence selection uses sequential weak-star
+Banach--Alaoglu in the dual of $L^q$, with $q$ conjugate to $p$, and
+$L^p$ duality. Successive extraction gives one subsequence for the values
+and all partial derivatives. Testing the distributional identity against
+smooth compactly supported functions and their derivatives shows that the
+limits still form a Sobolev pair. The two selection arguments are in
+\texttt{LpWeakSelection.lean} and \texttt{SobolevWeakSelection.lean}.
+
+\emph{Bounded recovery.} Contracting the box toward its centre gives an
+interior box $V$ and constants $A,L$ independent of $v$ such that
+\[
+  \|v\|_{L^p(U)} \le A\Bigl(\|v\|_{L^p(V)}
+     + L\sum_{i=1}^{n}\|\partial_i v\|_{L^p(U)}\Bigr).
+\]
+Strong convergence on $V$ controls the first term. Coercivity controls
+the second. For targets with bounded norm and energy, the recovery
+sequences therefore satisfy a common eventual Sobolev norm bound across
+all rows. See \texttt{BoxRecoveryBound.lean} and \texttt{BoundedRecovery.lean}.
+
+\emph{Choosing thresholds.} Write $N(u)$ for the maximum of the component
+$L^p$ norms of the map and its gradient, and $d(u,v)$ for the distance
+between their sequences of test values in a metric for the product topology.
+Fix a row $\ell$, an integer radius $r\ge0$ and $\varepsilon>0$.
+For every sufficiently large $j$, the following two comparisons hold.
+\begin{itemize}
+\item For each $u$ with $N(u)\le r$ there exists $v$ with
+      $N(v)\le r$, $d(u,v)\le\varepsilon$ and
+      \[
+        G_\ell(v)\le F_{\ell,j}(u)+\varepsilon.
+      \]
+      Otherwise a sequence of counterexamples has a weakly convergent
+      subsequence. Its limit supplies the required $v$ by the row's
+      liminf inequality.
+\item For each $v$ with $N(v)\le r$ and $G_\ell(v)\le r$ there exists
+      $u$ with $N(u)\le R(r)$, $d(u,v)\le\varepsilon$ and
+      \[
+        F_{\ell,j}(u)\le G_\ell(v)+\varepsilon.
+      \]
+      Here $R(r)$ is independent of the row. If this fails, take a
+      subsequence of bad targets along which the test values and energies
+      converge. Recovery at one sufficiently late, fixed target then
+      supplies competitors for all later targets on that subsequence.
+\end{itemize}
+
+In row $\ell$, set $\varepsilon=1/(\ell+1)$ and take the maximum of the
+thresholds for $r=0,\ldots,\ell$. Every fixed radius is thus covered
+eventually. The first comparison transfers the liminf inequality for
+$G_\ell\to H$ to the diagonal. The second transfers a recovery sequence
+for $H$, whose norms are bounded and whose energies are eventually
+bounded because $H$ is finite. The uniform bounds ensure that convergence
+of the tests gives weak convergence in both arguments.
+See \texttt{DiagonalSelection.lean}.
+
+\clearpage
+\subsection{H7. The uniform local Lipschitz estimate}\label{sec:lipschitz}
+
+For $1<p<\infty$ and a fixed $\alpha_3$, one constant $C$ works for
+\emph{every} continuous quasiconvex $V$ satisfying
+$0\le V(\xi)\le\alpha_3(1+|\xi|^p)$. With the Frobenius norm, the estimate is
+\[
+ |V(\xi)-V(\eta)|\le C(1+|\xi|^{p-1}+|\eta|^{p-1})\,|\xi-\eta|.
+\]
+The proof of \lean{GClosureMain.quasiconvexLocallyLipschitz} proceeds
+in three steps.
+
+\emph{Oscillating tests.} Fix a matrix unit $E_{ai}$. On the unit cube $Q$,
+let $w_k(x)$ be the smaller of the distance to $Q^c$ and the distance
+from $x_i$ to $(k+1)^{-1}\Z$. The same formula gives zero off $Q$.
+The waves are $1$-Lipschitz. Outside a countable union of hyperplanes,
+each interior point eventually lies on a linear piece of slope $1$ or $-1$
+in direction $i$ and of slope zero in every other direction.
+See \texttt{TentWaves.lean}.
+
+\emph{Midpoints.} Test quasiconvexity at $\xi$ with both $t w_k e_a$ and
+$-t w_k e_a$. At almost every point the sum of the two integrands is
+eventually independent of the slope sign. The gradients lie in a fixed
+compact box, so continuity gives an integrable constant bound on $Q$.
+Dominated convergence and $|Q|=1$ give
+\[
+  2V(\xi)\le V(\xi+tE_{ai})+V(\xi-tE_{ai}).
+\]
+See \texttt{QuasiconvexMidpoint.lean}.
+
+\emph{Growth and summation.} Set $R=\max(1,|\xi|,|\eta|)$ and replace
+the entries of $\eta$ by those of $\xi$ one at a time. At each intermediate
+matrix $A$, $|A|^2\le|\xi|^2+|\eta|^2$. For a nonzero increment $d$ put
+$g(t)=V(A+tE_{ai})$ and choose $j\ge0$ with $R\le 2^j|d|\le 2R$.
+Iterating the midpoint inequality yields
+\[
+  2^j(g(d)-g(0))\le g(2^j d)-g(0)\le
+  \max(\alpha_3,0)\bigl(1+(5R)^p\bigr).
+\]
+Thus $g(d)-g(0)\le \max(\alpha_3,0)(1+5^p)R^{p-1}|d|$.
+Each increment satisfies $|d|\le|\xi-\eta|$, and
+$R^{p-1}\le 1+|\xi|^{p-1}+|\eta|^{p-1}$. Summing the increments in both
+directions gives the stated estimate with $C=mn\max(\alpha_3,0)(1+5^p)$.
+Empty matrices require no increments. See \texttt{MidpointGrowth.lean} and
+\texttt{EntrywiseGrowth.lean}.
+
+\subsection{H5. Freezing from stability}\label{sec:freezing}
+
+The freezing step in Theorem~1.1 uses Babadjian--Barchiesi, Lemma~2.3. Lean derives this step from the stability theorem in Section~\ref{sec:stability}.
+Let $1<p<\infty$, let $\Omega$ be bounded and open, and take
+$f\in\cF(\alpha,p,\Omega)$ with $f(x,\cdot)$ quasiconvex for almost every
+$x\in\Omega$. In Theorem~1.1, H6 gives this property of the effective density.
+
+Fix a countable dense sequence of matrices $(D_s)$. Apply Lebesgue
+differentiation to the zero extensions of $f(\cdot,D_s)$. On a single
+full-measure subset of $\Omega$, for every positive sequence $\rho_k\to0$,
+\[
+  \int_Q |f(x_0+\rho_k y,D_s)-f(x_0,D_s)|\,dy\longrightarrow 0
+  \qquad\text{for every }s.
+\]
+Only finitely many scales may need adjustment to keep the cubes in $\Omega$.
+This leaves the $\Gamma$-limit unchanged.
+
+From any subsequence, take a further one whose $j$th integral errors are
+at most $2^{-j}$ for $s\le j$. Summability gives almost-everywhere
+convergence for all $D_s$ simultaneously. H7 extends convergence to all
+matrices, so H3 gives $\Gamma$-convergence to $f(x_0,\cdot)$ on this
+further subsequence. The uniform recovery bound of
+Section~\ref{sec:diagonal} gives a common Sobolev ball for the recovery
+tails at each target. The subsequence criterion on this ball gives
+$\Gamma$-convergence of the whole sequence without H1. See
+\texttt{Freezing.lean} and \texttt{BoxUrysohn.lean}.
+
+\clearpage
+\subsection{H3. Stability under pointwise convergence}\label{sec:stability}
+
+The theorem \lean{quasiconvexStability} proves H3 for $1<p<\infty$.
+Let $V_k,f\in\cF(\alpha,p,\Omega)$ with $V_k(x,\cdot)$ quasiconvex almost
+everywhere. Assume that for almost every $x$ and every matrix $A$,
+$V_k(x,A)\to f(x,A)$. The conclusion is sequential $\Gamma$-convergence
+in the weak Sobolev topology on every open $U\subseteq\Omega$.
+The paper invokes Babadjian--Barchiesi, Remark~2.2(v), and exhaustion. The Lean proof works directly on $U$.
+
+\textbf{Recovery and localization.}
+For a fixed $u$, the upper growth bound gives an integrable majorant.
+Dominated convergence gives recovery by the constant sequence.
+For the lower bound, relabel any strictly increasing subsequence and
+take $v_k\rightharpoonup u$ in $W^{1,p}(U;\R^m)$.
+At almost every $x\in U$ put $\xi=\nabla u(x)$ and $W=f(x,\cdot)$.
+Passing to the limit in the quasiconvexity tests gives quasiconvexity of
+$W$. On each cube $x+rQ\subseteq U$, the maps
+\[
+  w_{k,r}(y)=\xi y+\frac{v_k(x+ry)-u(x+ry)}{r}
+\]
+converge weakly to the affine map with gradient $\xi$ at fixed $r$.
+Their gradients differ from $\nabla v_k(x+ry)$ by
+$B_r(y)=\xi-\nabla u(x+ry)$. Given $\varepsilon>0$, H7 and coercivity give
+\[
+  V_k(z,A+B)\le (1+\varepsilon)V_k(z,A)+\varepsilon+C_\varepsilon |B|^p .
+\]
+Differentiation at $x$ gives $\int_Q |B_r|^p\,dy\to0$.
+See \texttt{WeakAffineShift.lean}, \texttt{GradientShift.lean} and
+\texttt{GradientDifferentiation.lean}.
+
+\textbf{Comparison on the unit cube.}
+Extend $V_k(x+r\,\cdot,\cdot)$ periodically from $Q$.
+Gluing $w_{k,r}$ to the affine map near the boundary bounds the unit-cell
+infimum by the adjusted energy plus $\varepsilon$ for large $k$.
+A shell chosen separately for each $k$ controls the gradient cost.
+Interior strong convergence controls the cutoff error.
+For competitors of energy at most $W(\xi)$, bounded-slope replacement
+costs at most $\varepsilon$ and gives a matrix box independent of $k,r$.
+Higher energies already dominate $W(\xi)$.
+Quasiconvexity bounds $W(\xi)$ by the frozen energy of each replacement.
+For this periodic test, repeat a rescaled corrector and clamp its values
+in a shrinking boundary layer. See \texttt{AffineCellLower.lean},
+\texttt{PeriodicQuasiconvexity.lean} and \texttt{CellStability.lean}.
+
+\textbf{Order of limits.}
+Write $K_R=\{A: |A_{ai}|\le R\ \forall a,i\}$ for the box, with the
+entry bound understood vacuously for an empty matrix. At fixed $r$,
+H7 and dominated convergence give
+\[
+  \int_Q\sup_{A\in K_R}
+    |V_k(x+ry,A)-f(x+ry,A)|\,dy \longrightarrow 0
+    \qquad(k\to\infty).
+\]
+Differentiation on the same box gives
+$\int_Q\sup_{A\in K_R}|f(x+ry,A)-W(A)|\,dy\to0$ as $r\to0$.
+The full-measure set for this step works for every integer $R$,
+so the box can depend on $x$ and $\varepsilon$.
+Letting $\varepsilon\downarrow0$ yields, for every admissible $r_\ell\to0$,
+\[
+ W(\xi)\le\liminf_{\ell\to\infty}\liminf_{k\to\infty}
+ \int_Q V_k(x+r_\ell y,\nabla v_k(x+r_\ell y))\,dy .
+\]
+Integrate in $x$ using Fatou twice. Extending the energy densities by zero,
+Tonelli and translation invariance bound each integrated average by the
+energy on $U$. This gives the lower bound with no regularity requirement
+on $\partial U$. See \texttt{StabilityLimits.lean} and \texttt{LocalFatou.lean}.
+
+\clearpage
+\subsection{H6. Quasiconvexity of effective densities}\label{sec:effective}
+
+Theorem \lean{effectiveDensityQuasiconvex} proves H6 for $1<p<\infty$
+without literature assumptions. It supplies the argument behind the appeal to weak lower
+semicontinuity in the paper. The proof is in
+\path{GClosure/LocalClosure/EffectiveQuasiconvexity.lean}.
+
+Suppose that $f_k$ and $f$ belong to the
+same growth class on a bounded open set $\Omega$, and that the functionals
+of $f_k$ $\Gamma$-converge to that of $f$ on every open subset of $\Omega$.
+We prove that $f(x_0,\cdot)$ is quasiconvex for almost every $x_0\in\Omega$.
+
+\textbf{Weak lower semicontinuity on a box.}
+If $v_j\rightharpoonup u$ and all the limit energies of $v_j$ are at
+most $E$, choose one recovery sequence for each $v_j$. For any finite
+$C>E$, the box estimate of Section~\ref{sec:diagonal} puts the tails in
+a common Sobolev ball. A countable dense family of dual tests gives a
+diagonal converging weakly to $u$ with energies at most $C$. The
+$\Gamma$-liminf inequality bounds the limit energy of $u$ by $C$.
+This proves the sublevel assertion in \texttt{GammaLimitLSC.lean}.
+
+\textbf{A common set of Lebesgue points.}
+For each integer $R\ge0$, let $K_R$ consist of matrices whose entries
+have absolute value at most $R$. Restrict $f(x,\cdot)$ to $K_R$ and
+choose a continuous representative there for almost every $x$.
+Measurability of evaluations and the growth bound give an integrable
+$C(K_R)$-valued map. Lebesgue differentiation in its supremum norm
+gives, for almost every $x_0$, simultaneously for all $R$,
+\[
+  \varepsilon_r(R)=
+  \int_Q \sup_{A\in K_R}
+    |f(x_0+r y,A)-f(x_0,A)|\,dy \longrightarrow 0
+    \qquad (r\downarrow0).
+\]
+\texttt{UniformFreezingPoints.lean} thus fixes the exceptional set
+before either the slope or the test map is chosen.
+
+\textbf{Oscillatory tests.}
+Fix $\xi$ and a Lipschitz test $\varphi$ vanishing off $Q$. Extend it
+periodically to $\Psi$. The maps
+$u_N(y)=\xi y+N^{-1}\Psi(Ny)$ converge strongly in $L^p$ to the affine
+map. Their gradients are bounded in a single $K_R$ containing $\xi$,
+so convergence is weak in $W^{1,p}$. For the frozen density
+$W=f(x_0,\cdot)$, periodicity gives the same energy
+$\int_Q W(\xi+\nabla\varphi)\,dy$ for every positive integer $N$.
+See \texttt{PeriodicTest.lean} and \texttt{OscillatingTest.lean}.
+
+\textbf{The two limits.}
+Pull the localized $\Gamma$-convergence on $x_0+rQ$ back to $Q$.
+At fixed $r$, compare the oscillatory energies with the frozen energy,
+pass to the weak limit in $N$, and compare the affine energies.
+The same error bound applies twice, giving
+\[
+  W(\xi)\le \int_Q W(\xi+\nabla\varphi(y))\,dy+2\varepsilon_r(R).
+\]
+Letting $r$ shrink proves the required inequality. This comparison in
+\texttt{FrozenComparison.lean} uses no quasiconvexity assumption on $f$.
+In particular it avoids the freezing lemma H5.
+
+\clearpage
+\subsection{H2. Periodic homogenization from localized compactness}\label{sec:periodic}
+
+The paper invokes Babadjian--Barchiesi, Theorem~2.5.
+The Lean proof derives the full periodic homogenization theorem H2
+from H1 at the same $m,n,p$ and growth constants. It uses strong recovery
+both to compare cubes and to pass from subsequences to the full sequence.
+
+\textbf{A common domain.}
+Fix a periodic density $f$ in the growth class, a bounded open set $A$
+and any sequence of natural numbers $j_k\to\infty$. Replace zero scales
+by one, which preserves the tail. For any subsequence, apply H1 on
+$\Omega=A\cup Q$, where $Q=(0,1)^n$. Pass to the further subsequence
+given by H1 and write $g$ for the single density representing its
+$\Gamma$-limits on all open subsets. H6 gives quasiconvexity of
+$g(x,\cdot)$ almost everywhere.
+
+\textbf{Moving the test cube.}
+Let $B=x+rQ$ and $D=y+sQ$ lie in $\Omega$, with $0<r<s$.
+Round each coordinate of $j_k(y-x)$ up to an integer, obtaining
+$a_k\in\Z^n$, and put $z_k=x+a_k/j_k$. Then
+$0\le (z_k-y)_i<1/j_k$, so $z_k+rQ\subseteq D$ for large $k$.
+Translation by $a_k/j_k$ preserves $f(j_k\,\cdot,\xi)$ for every matrix
+$\xi$. This comparison does not require $B$ and $D$ to intersect.
+
+Fix $\xi$ and let $v_k$ be a strong recovery sequence on $D$ for
+$u(t)=\xi t$. On $Q$ use
+\[
+  w_k(t)=\xi t + r^{-1}(v_k-u)(z_k+rt),
+  \qquad \nabla w_k(t)=\nabla v_k(z_k+rt).
+\]
+For each component $a$, the strong recovery in H1 gives
+\[
+  \int_Q |(w_k-u)_a|^p\,dt
+   \le r^{-n-p}\int_D |(v_k-u)_a|^p\,dt \longrightarrow 0.
+\]
+The gradients stay bounded in $L^p(Q)$ by the weak convergence on $D$.
+The weak convergence criterion on the unit cube therefore gives
+$w_k\rightharpoonup u$ in $W^{1,p}(Q;\R^m)$.
+Pull back the lower bound on $B$ to $Q$, retaining the spatial argument
+$j_k(x+rt)$. Only the integer shift $a_k$ cancels by periodicity.
+Multiplying by $r^n$ and using nonnegativity gives
+\[
+ \int_B g(t,\xi)\,dt
+ \le \liminf_k\int_{z_k+rQ} f(j_k t,\nabla v_k(t))\,dt
+ \le \limsup_k\int_D f(j_k t,\nabla v_k(t))\,dt
+ \le \int_D g(t,\xi)\,dt .
+\]
+See \texttt{LatticeCubes.lean}, \texttt{MovingCube.lean} and
+\texttt{PeriodicCubeComparison.lean}.
+
+\textbf{Identification and convergence.}
+Take $s=r(1+r)$, divide by $r^n$ and differentiate. The volume ratio
+tends to one. Exchanging $x,y$ gives equality at all good points, on a
+single full-measure set for all matrices. Thus $g(x,\cdot)=W$ almost
+everywhere for one quasiconvex $W$ with the original growth bounds.
+
+On $Q$, Corollary~2.2 gives $(f(j_k\,\cdot,\cdot))_{\hom}(\xi)\to W(\xi)$.
+For a positive integer $j$, rescaling sends the cell of period $L$ to
+the cell of period $jL$. Repeating an $L$-periodic competitor on $jL$
+preserves the mean energy. In the notation of the cell formula,
+\[
+  c_L(f(j\,\cdot,\cdot),\xi)=c_{jL}(f,\xi)\le c_L(f,\xi).
+\]
+Thus the infimum over multiples of $j$ equals the full multicell infimum,
+and $W=f_{\hom}$. Every subsequence therefore
+has a further subsequence with the same limit and strong recovery on $A$.
+The subsequence criterion gives the full sequence. See
+\texttt{HomogeneousLimit.lean}, \texttt{PeriodicDilation.lean} and
+\texttt{PeriodicHomogenization.lean}.
+
+\clearpage
+\subsection{Local closure under H1}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.27\textwidth}>{\raggedright\arraybackslash}p{0.50\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}@{}}
+\toprule
+Paper & Lean theorem & Hypotheses\\
+\midrule
+\endhead
+Theorem 1.1, $G_\theta\subseteq\cG_\theta(Q)$ &
+\lean{periodicClosureClass_subset_localizedGClass} & H1\\[3pt]
+Theorem 1.1, identity (6.6) &
+\lean{localizedGClass_eq_periodicClosureClass} & H1\\[3pt]
+Theorem 1.1, (i) $\Leftrightarrow$ (ii) &
+\lean{localGClosureEquivalence_of_nonempty} & H1\\[3pt]
+Corollary 6.3 &
+\lean{corollary_6_3}, assembled in \texttt{Main.lean} & H1\\
+\bottomrule
+\end{longtable}
+
+Domain independence transports the reverse inclusion from the cube to
+$\Omega$. The conclusion does not assert exact fractions at each step of
+the diagonal sequence. The proofs use the single-box theorem
+to make the simultaneous choices needed for rational boxes, weak-star
+limits and localization. A general strictly increasing diagonal for an
+arbitrary countable family of cubes is outside the formalisation.
+
+\subsection{Uniform approximation without H8}\label{sec:finite}
+
+At a fixed slope $\xi$, \lean{uniform_finite_supercell_approximation}
+proves (7.2) for every $n$. For each $\tau>0$ there is $J\ge1$ such that
+$\min_{1\le j\le J}c_j(f,\xi)\le f_{\hom}(\xi)+\tau$ for every periodic
+$f$ with the given growth data. Suppose that for each $k$ a density defeats this estimate
+at every period from $1$ to $k+1$. Choose a nearly optimal period and
+corrector for each density. Along a subsequence, bounded-slope replacement
+gives a common slope bound while preserving the chosen periods.
+
+Consider triples consisting of an anchored map on a unit tile, its energy
+on that tile and the homogenized value of the density at $\xi$. Compactness
+of the anchored maps in the uniform pseudometric and common bounds on
+both energies give a finite cover by small balls. Infinitely many densities
+meet the same subset of these balls. A tile for one of them can therefore
+be matched to a nearby tile for a later one, with both energies close.
+The comparison \lean{cellEnergy_le_of_tile_comparison} transfers one
+good period to a later density whose forbidden range already contains it.
+This contradiction proves~(7.2) without H8.
+
+For $n>0$, the cut-off estimate compares all sufficiently large periods with this
+finite family. Scaling then gives Corollary~7.1
+(\lean{uniform_supercell_approximation}). For Corollary~7.2
+(\lean{continuity_uniform_in_period}), Theorem~2.1 gives convergence of
+the homogenized energies and convergence for the finitely many remaining
+periods. Uniformity on bounded sets of slopes and the large-period estimate
+give~(7.3).
+
+Remark~7.3 follows by applying Corollary~7.1 to mixtures.
+For Remark~7.4 the results \lean{Theorem_1_2_hom_zero},
+\lean{Theorem_1_2_envelope} and \lean{quasiconvexEnvelope_le_twoPhaseBest}
+give, without H9,
+\[
+ f_{\hom}(0)=0<\min_{1\le j\le J}\delta_j\le\cQ[b_J](0)\le b_J(0).
+\]
+Neither remark is a separate conjunct of \lean{MainGoal}.
+
+\clearpage
+\section{Theorem 1.2 and Corollary 8.4}
+
+The formulas for the wells and phase map are on p.~\pageref{sec:example}.
+The proof uses the estimate $|B|^4\le108(1+g(B))$ for coercivity.
+It separates the exact argument for positivity from the quantitative
+bound on how rapidly the gap can close.
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.57\textwidth}@{}}
+\toprule
+Paper & Status & Lean development\\
+\midrule
+\endhead
+The densities $W_\pm$ and the partition (Section~8.1) & \proved &
+\lean{theorem_1_2_constituents}, from the lemmas of
+\path{GClosure/Example/Wells.lean} and
+\path{GClosure/Example/Arithmetic.lean}. The descriptions
+of the zero sets $\SO(2)P_\pm$ and the zero energy of the paper's reference map $v$ follow from
+lemmas of the library but are not assembled into theorems.\\[3pt]
+Lemma 8.1, no competitor of zero energy & \proved &
+\lean{integralFunctional_twoPhaseDensity_ne_zero} uses exact
+rigidity on one triangle (\lean{exists_isSO2_ae_eq_of_ae_isSO2}, from the
+Weyl lemma of the library) and the chain argument of Lemma~8.3 at zero
+energy.\\[3pt]
+Lemma 8.1, classification $u=Rv+b$ of the zero-energy maps & \missing &
+The exclusion of periodic zero-energy competitors suffices for Theorem~1.2.\\[3pt]
+Lemma 8.1, attainment of $\delta_L$ & \proved &
+\lean{exists_minimizer_twoPhaseGap} uses normalization of the means, Rellich
+compactness, weak continuity of $2\times2$ Jacobians
+(\lean{ae_eq_det_add_gradient_of_weak_limit}) and lower semicontinuity.\\[3pt]
+Lemma 8.2 and (8.6), $f_{\hom}(0)=0$ & \proved &
+\lean{exists_twoPhaseDensity_vGrad_le}, \lean{exists_cellEnergy_zero_le},
+\lean{homogenizedEnergy_twoPhaseDensity_zero}. The proof constructs the
+competitor using an $L$th root of unity and proves admissibility. No separate
+statement combines the witness with the full chain of estimates.\\[3pt]
+Lemma 8.3 & \proved &
+\lean{exists_competitor_lower_bound}. The estimate (8.7) is proved with the
+constant $4$. The estimate (8.8) is proved for the two kinds of adjacent
+triangles that the chain uses, across a diagonal and across a vertical edge
+(\lean{exists_edge_constant}).\\[3pt]
+$\delta_L>0$ & \proved & \lean{theorem_1_2_positive}, without H9.\\[3pt]
+Lower bounds for the quasiconvex envelopes & \proved &
+\lean{theorem_1_2_envelope}, from constant minorants.\\[3pt]
+Corollary 8.4 & \proved &
+\lean{corollary_8_4} combines the lower bound from Lemma~8.3 with
+\lean{quasiconvexEnvelope_le_twoPhaseBest} and \lean{corollary_8_4_upper},
+both proved without H9 in \path{GClosure/Example/FiniteFamily.lean}.\\[3pt]
+Remarks 8.5--8.7 & \missing & Outside the current scope.\\
+\bottomrule
+\end{longtable}
+
+\clearpage
+\subsection{H9. Planar geometric rigidity}\label{sec:rigidity}
+
+The paper invokes Friesecke--James--M\"uller, Theorem~3.1, in Lemma~8.3.
+Lean proves the planar estimate in the full range of
+\lean{GeometricRigidity}. For every nonempty bounded open convex set
+$U\subset\R^2$ there exists $C(U)>0$ such that each
+$w\in W^{1,2}(U;\R^2)$ admits $R\in\SO(2)$ with
+\[
+  \int_U|\nabla w-R|^2
+  \le C(U)\int_U\dist^2(\nabla w,\SO(2)).
+\]
+The proof in \path{GClosure/Example/GeometricRigidity.lean} is exposed as
+\lean{GClosureMain.geometricRigidity}. Lemma~8.3 applies it to one fixed
+reference triangle.
+
+\paragraph{Holomorphic approximation.}
+Identify the columns of the gradient with complex functions $g_x,g_y$ and
+write $d=\dist(\nabla w,\SO(2))$. For a rotation the columns have the form
+$c,ic$ with $|c|=1$. Thus $|g_x+i g_y|\le 2d$ and
+$\big||g_x|-1\big|\le d$. In \path{DbarEstimate.lean} the proof subtracts
+from $g_x$ its orthogonal projection onto the closure in $L^2(U)$ of
+the range of $\partial_x-i\partial_y$ on smooth compactly supported tests.
+Commutation of weak derivatives and integration by parts bound the norm
+of the projection by $\|g_x+i g_y\|_2$. The residual solves the distributional
+Cauchy--Riemann equation. By mollification and the disk mean-value formula
+(\path{DistributionalWeyl.lean}) it has a holomorphic representative $f$.
+Consequently
+\[
+ \int_U |g_x-f|^2\le4\int_U d^2,\qquad
+ \int_U (|f|-1)^2\le10\int_U d^2.
+\]
+
+\paragraph{A disk estimate.}
+For $B(z,2r)\subset U$, \path{HolomorphicLocal.lean} proves
+\[
+ r^4|f'(z)|^2\le C_0\int_{B(z,r)} (|f|-1)^2 .
+\]
+When the right-hand integral exceeds a fixed multiple of $r^2$, the
+Cauchy formula and Cauchy--Schwarz suffice. For small error the proof
+obtains $|f|\ge1/2$ on the disk of radius $r/384$. There
+$f-\overline{1/f}$ has modulus at most $3\big||f|-1\big|$ and has the
+same first moment against $\overline{\zeta-z}$ as $f$. Indeed the
+mean-value formula applied to $(\zeta-z)/f(\zeta)$ gives zero.
+The first moment determines $f'(z)$, giving the desired bound.
+
+\paragraph{Control up to the boundary.}
+Fix $o\in U$ and $0<a<b$ with $B(o,a)\subset U\subset B(o,b)$.
+Write $T_s x=(1-s)x+so$, $D_s=T_s U$, $S_s=D_s\setminus D_{2s}$,
+$F=|f-f(o)|^2$ and $G=(|f|-1)^2$. For $0<s\le1/128$ the two images
+$T_{4s}S_s$ and $T_{6s}S_s$ lie in disjoint parts of $S_{4s}$.
+Convexity supplies disks of radius $sa/4$ along the segments to the two
+images. The disk estimate, the mean value inequality and Fubini give
+\[
+ \int_{S_s} F \le \frac9{10}\int_{S_{4s}} F
+              + K\int_{D_{s/2}\setminus D_{16s}}G .
+\]
+Indeed, averaging the two comparisons gives a factor $1/2$, the squared
+triangle estimate contributes $3/2$, and the Jacobian of each inverse
+map is at most $6/5$. This yields $9/10$. The inner set $D_{1/128}$
+admits a fixed disk radius along segments to $o$. Summing over dyadic
+$s$ and exhausting $U$ bounds $\int_U F$ by a domain constant times
+$\int_U G$ (\path{HolomorphicLayers.lean}, \path{LayerSummation.lean}).
+
+Choosing a unit complex number $c$ nearest to $f(o)$ now bounds
+$\int_U |g_x-c|^2$ by a multiple of $\int_U d^2$.
+The identity $g_y-ic=i(g_x-c)-i(g_x+i g_y)$ controls the other column.
+The rotation with columns $c,ic$ gives the estimate with a constant
+that depends only on the domain $U$ and works for every Sobolev map $w$.
+
+
+\clearpage
+\section{Conventions and scope}\label{sec:conventions}
+
+\subsection*{Reading the Lean definitions}
+\begin{itemize}
+\item A periodic density, a periodic corrector and its gradient are functions
+      on $\R^n$ that are exactly periodic at every point, and a partition is
+      one measurable map into the set of phases. The paper works with classes
+      modulo null sets. Energies and weak convergence depend only on the
+      classes, but no Lean theorem passes from an almost-everywhere periodic
+      representative to an exactly periodic one.
+\item Nonnegativity of a density is required for almost every $x$.
+\item Energies are lower Lebesgue integrals in $[0,\infty]$. For $J\ge1$,
+      upper growth and the zero corrector give finiteness of the minimum
+      in \lean{twoPhaseBest}, so conversion to the reals preserves it.
+\item Where the exponent is variable it is an extended nonnegative real,
+      restricted to $1<p<\infty$.
+\item Norms of vectors and matrices are the Euclidean and Frobenius norms,
+      defined by explicit formulas.
+\item The quasiconvex envelope is the supremum of the minorants satisfying
+      the test on p.~\pageref{sec:qctest}. Constant minorants suffice for the
+      lower bounds in \lean{Theorem_1_2_envelope} and \lean{Corollary_8_4}.
+\end{itemize}
+
+
+\subsection*{Scope of the results}
+
+Removing the assumption from the three statements on
+p.~\pageref{sec:assumed} requires a proof of H1 or another route to their
+converses. In particular, periodic homogenization uses strong recovery
+to transport sequences and to pass from subsequences to the full sequence.
+
+The library proves a qualitative form of (6.5) and a single-box version
+of Lemma~6.2. It excludes periodic zero-energy competitors without
+classifying every zero-energy map as in Lemma~8.1. It omits separate
+statements for some zero-set properties of Section~8.1. None of these
+omissions adds a premise to the eighteen statements.
+
+\subsection*{Selected references from the manuscript}
+The next page explains the role of the compactness, subsequence and
+metrizability results in the paper and their relation to H1 and H4.
+\begingroup\small
+\begin{itemize}[leftmargin=1.5em,itemsep=3pt]
+\item J.-F.~Babadjian and M.~Barchiesi,
+\href{https://doi.org/10.1016/j.anihpc.2007.08.002}{\emph{A variational approach to the local character of $G$-closure: the convex case}} (2009), Remark~2.2, Lemma~2.3 and Theorem~2.5.
+\item A.~Braides and A.~Defranceschi, \href{https://academic.oup.com/book/53965}{\emph{Homogenization of Multiple Integrals}} (1998), \href{https://doi.org/10.1093/oso/9780198502463.003.0013}{Theorem~12.5}.
+\item A.~Braides, \href{https://doi.org/10.1016/S1874-5733(06)80006-9}{\emph{A handbook of $\Gamma$-convergence}} (2006), Theorem~4.2.
+\item B.~Dacorogna, \emph{Direct Methods in the Calculus of Variations} (1989).
+\item G.~Dal Maso, \emph{An Introduction to $\Gamma$-Convergence} (1993), Proposition~8.3 and Theorem~10.22.
+\item G.~Friesecke, R.~D.~James and S.~M\"uller,
+\href{https://doi.org/10.1002/cpa.10048}{\emph{A theorem on geometric rigidity and the derivation of nonlinear plate theory from three-dimensional elasticity}} (2002), Theorem~3.1.
+\end{itemize}
+\endgroup
+
+\clearpage
+\section{Correspondence with the paper}\label{sec:correspondence}
+
+\begingroup
+\small
+\setlength{\parskip}{4pt}
+M.~Barchiesi reviewed the definitions and the precise hypotheses of the
+paper.
+
+\topic{Independent review of the formal statements.}
+Gemini~4 Carbon reconstructed the mathematical statements from the Lean
+declarations without seeing the manuscript or the code comments.
+Gemini~4 Neon compared the reconstruction with the manuscript and the Lean
+declarations. Claude Opus~5.5 independently checked for counterexamples,
+unintended restrictions and omissions.
+
+The reviews found no substantive discrepancy in the eighteen statements.
+Five separate Lean checks covered the liminf condition, finiteness of the
+energies, the period threshold in Corollary~7.1, the constants in~(1.3)
+and the quasiconvex envelope bounds. Three statements remain conditional
+on H1. These checks provide evidence of correspondence but do not formally
+prove equivalence between the manuscript and its Lean transcription.
+
+\subsection*{Localized compactness and strong recovery (H1)}
+
+\topic{Braides, Theorem~4.2.}
+The handbook (Section~4.1, manuscript p.~22) gives one subsequence and
+one Carath\'eodory density for \emph{all} open $A\subseteq\Omega$.
+It gives $\Gamma$-convergence in strong $L^p(A;\R^m)$ for maps in
+$W^{1,p}(A;\R^m)$, the local setting of H1 (p.~\pageref{sec:assumed}).
+
+\topic{Braides--Defranceschi, Theorem~12.5 (pp.~95--96).}
+The book's $\mathcal A(\Omega)$ and the paper's $\mathcal O(\Omega)$
+both denote \emph{all} open subsets of $\Omega$.
+In (12.4)--(12.7) one subsequence and one Carath\'eodory density with
+the same growth bounds work simultaneously for every such $U$.
+The energy is integrated over $U$, and (12.7) gives $\Gamma$-convergence
+in strong $L^p(\Omega;\R^m)$ at maps $u\in W^{1,p}(\Omega;\R^m)$.
+In Section~7 of the paper, $U=\Omega=Q$.
+
+\topic{Growth constants.}
+Choose Borel representatives satisfying the bounds everywhere by
+changing the $f_k$ only on a common null set of spatial points.
+The shift $g_k=f_k+\alpha_2$ gives both (4.2) and (12.4) since
+\[
+  \alpha_1|\xi|^p\le g_k(x,\xi)
+       \le(\alpha_3+\alpha_2)(1+|\xi|^p).
+\]
+Subtract $\alpha_2|A|$ from each energy. For affine maps the constant
+sequence gives the original upper bound. Recovery and weak lower
+semicontinuity give the lower bound and nonnegativity. Apply these
+estimates on subcubes, differentiate for a countable dense set of slopes
+and extend to all $\xi$ by continuity.
+
+\topic{From global to local maps.}
+For smooth $D\Subset A$, choose $\eta\in C_c^\infty(A)$ equal to one
+near $\overline D$. If $u_k\rightharpoonup u$ in $W^{1,p}(A;\R^m)$,
+local Rellich compactness gives $\eta u_k\to\eta u$ in $L^p(\Omega;\R^m)$
+after extension by zero. Apply (12.7) with $U=D$ to obtain the lower
+bound on $D$. With Theorem~4.2, restriction to $D$ suffices.
+Nonnegativity and exhaustion give the lower bound on $A$.
+
+\topic{Recovery.}
+Theorem~4.2 gives strong $L^p(A)$ recovery directly.
+In (12.7) take $U=D$ and restrict the recovery sequence for $\eta u$ to $D$.
+As in Section~2 of the paper, match $u$ near $\partial D$, extend by
+$u$ on $A\setminus D$ and take a diagonal as $D\uparrow A$.
+The exterior energy tends to zero by upper growth.
+In both cases coercivity and reflexivity give weak $W^{1,p}$ compactness.
+Strong $L^p$ convergence identifies every weak limit with $u$, so the
+whole recovery sequence converges weakly.
+
+\subsection*{Subsequences and diagonal selection}
+
+\topic{Direct checks in Dal~Maso.}
+Proposition~8.3 (p.~89) gives the subsequence criterion used in Section~2.
+It applies to the strong $L^p$ metric on each smooth interior domain.
+For Lemma~6.2, Theorem~10.22(a) (p.~124) metrizes $\Gamma$-convergence
+on a separable metric space for lower semicontinuous functionals with a
+common nonnegative, coercive, lower semicontinuous minorant. On the mean-zero subspace of
+$L^p(C;\R^m)$ one may take
+\[
+ \Psi(u)=\max\{0,\alpha_1\|\nabla u\|_{L^p(C)}^p-\alpha_2|C|\},
+ \qquad \Psi(u)=+\infty\ \text{outside }W^{1,p}.
+\]
+The energies and their lower semicontinuous envelopes dominate $\Psi$.
+Poincar\'e and Rellich give compact sublevels. The paper uses (10.23)
+on p.~123 with order one, integer penalties and a bounded rescaling.
+Lean proves H4 directly on a single box (p.~\pageref{sec:diagonal}).
+\endgroup
+
+\clearpage
+\section{Files and verification}\label{sec:build}
+
+The package uses Lean and Mathlib \texttt{v4.35.0-rc2}. The table lists
+the source files covered by the verification of 14~December 2026.
+Paths are relative to the directory containing \texttt{lakefile.toml}.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Part & Files & Lines\\
+\midrule
+\texttt{Statements.lean} (definitions and eighteen statements) & 1 & 795\\
+\texttt{Main.lean} (\lean{main_goal}) & 1 & 159\\
+\texttt{GClosure.lean} (list of imports) & 1 & 153\\
+\texttt{GClosure/Foundations} (matrices, weak gradients, correctors) & 9 & 4\,590\\
+\texttt{GClosure/Homogenization} (Sections 2--5 and tools for 7) & 22 & 13\,422\\
+\texttt{GClosure/LocalClosure} (Sections 6--7) & 66 & 11\,485\\
+\texttt{GClosure/Example} (Section 8) & 18 & 5\,027\\
+\texttt{GClosure/Analysis/Compactness} (Rellich and weak limits) & 21 & 5\,725\\
+\texttt{GClosure/Analysis/Rigidity} (planar rigidity) & 14 & 3\,220\\
+\texttt{GClosure/Analysis/Maximal} (adapted from Carleson) & 1 & 207\\
+\midrule
+Total & 154 & 44\,783\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{Following a statement to its proof.}
+Start in \texttt{Statements.lean}, which imports only Mathlib.
+For example, \lean{Theorem_1_1_inclusion} defines the proposition and
+\lean{GClosureMain.theorem_1_1_inclusion} in \texttt{Main.lean} proves it.
+Follow the theorem called there into the library. The main proofs come
+from \lean{GClosure.Registry} and \lean{GClosure.Example}. The conjunction
+\lean{GClosureStatements.MainGoal} appears at the end of the statements
+file. Its proof is \lean{GClosureMain.main_goal}.
+
+\topic{Identifying H1.}
+The name of H1 in Lean is \lean{LocalizedGammaCompactnessStrong}.
+Three propositions in \texttt{Statements.lean} take it as a premise.
+They are \lean{Theorem_1_1_identity}, \lean{Theorem_1_1_local} and
+\lean{Corollary_6_3}. Their proofs in \texttt{Main.lean} introduce
+this hypothesis as \lean{hcomp}.
+
+\subsection*{Checking a local build}
+From the directory containing \texttt{lakefile.toml}, run
+\begin{verbatim}
+lake build
+./tests/verify.sh
+\end{verbatim}
+\topic{Single-file verification.}
+The script \path{verify.sh} compares a submitted proof file with its
+reference stub. Both files must use the same module mode and the same
+imports in the same order. The verifier checks declaration types,
+definition bodies and axiom dependencies in a common Lean environment.
+All 16 regression tests passed.
+
+\clearpage
+\subsection*{What the checks establish}
+
+Lean's kernel and the independent checker Nanoda both accepted the
+exported proof of \lean{GClosureMain.main_goal}. This establishes the
+conjunction of the eighteen propositions listed on
+pp.~\pageref{sec:statements}--\pageref{sec:example}, with the hypotheses
+specified in each proposition.
+
+\begin{center}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.26\linewidth}>{\raggedright\arraybackslash}p{.70\linewidth}@{}}
+\toprule
+Check & Scope and result\\
+\midrule
+Definitions and statements &
+Lean proved by reflexivity that all 67 pairs of definitions and
+abbreviations shared by the statement file and the library agree. It checked the
+types of the eighteen theorems, their conjunction and the geometric
+rigidity theorem.\\\addlinespace[6pt]
+Proof dependencies &
+The proof of \lean{main_goal} uses 63\,401 constants, including
+2\,594 of the 3\,331 project declarations. Every library module
+contributes to the proof.\\\addlinespace[6pt]
+Axioms &
+The scan of all 3\,331 project declarations, including 2\,795 theorems,
+found only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}.
+The 38 individual axiom queries returned the same three axioms.\\\addlinespace[6pt]
+Source files &
+The scan of all 154 Lean source files found no unfinished proofs,
+additional axioms or kernel shortcuts.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\topic{Why H1 does not appear in the axiom list.}
+The class identity and the local characterization in Theorem~1.1,
+as well as the equivalence in Corollary~6.3, each take H1 as a local
+hypothesis. The kernel checks the resulting implications. H1 itself
+remains unproved in Lean. Page~\pageref{sec:assumed} identifies the
+directions that use H1.
+
+\subsection*{Inspecting the statements and axioms locally}
+After \texttt{lake build}, run the following in a shell from the directory
+containing \texttt{lakefile.toml}.
+\begin{verbatim}
+lake env lean --stdin <<LEAN
+import Main
+#check GClosureMain.main_goal
+#print GClosureStatements.MainGoal
+#print GClosureStatements.Theorem_1_1_local
+#print axioms GClosureMain.main_goal
+LEAN
+\end{verbatim}
+The first two queries identify the theorem and list its eighteen
+conjuncts. The third displays the local characterization with H1 as a
+premise. The last lists the three axioms above. The \emph{Build and checks}
+section of \texttt{README.md} gives further Lean queries.
+The independent Nanoda replay covered \lean{main_goal} and its dependencies
+and was performed separately.
+
+
+\end{document}

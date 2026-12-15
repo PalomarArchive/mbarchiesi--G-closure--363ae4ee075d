@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and check
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Scan the sources for sorry, axioms and other escape hatches
+        # The only expected matches are the ten set_option lines listed in lean/README.md.
+        run: |
+          matches=$(grep -rnE '\b(sorry|admit|native_decide|unsafe|implemented_by|opaque)\b|^\s*axiom\b|@\[extern|set_option' \
+            Statements.lean Main.lean GClosure.lean GClosure --include='*.lean' || true)
+          printf '%s\n' "$matches"
+          others=$(printf '%s\n' "$matches" | grep -v 'set_option' | grep -c . || true)
+          options=$(printf '%s\n' "$matches" | grep -c 'set_option' || true)
+          if [ "$others" -ne 0 ] || [ "$options" -ne 10 ]; then
+            echo "::error::expected exactly the ten documented set_option lines and nothing else"
+            exit 1
+          fi
+
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          lake-package-directory: lean
+          build: true
+
+      - name: Check the axioms behind main_goal
+        run: |
+          cat > "$RUNNER_TEMP/Axioms.lean" <<'LEAN'
+          import Main
+          #print axioms GClosureMain.main_goal
+          LEAN
+          out=$(lake env lean "$RUNNER_TEMP/Axioms.lean")
+          printf '%s\n' "$out"
+          found=$(printf '%s\n' "$out" | sed -n "s/^'GClosureMain.main_goal' depends on axioms: \[\(.*\)\]$/\1/p" \
+            | tr -d ' ' | tr ',' '\n' | LC_ALL=C sort | tr '\n' ' ')
+          if [ "$found" != "Classical.choice Quot.sound propext " ]; then
+            echo "::error::unexpected axioms: $found"
+            exit 1
+          fi
+
+      - name: Run the regression tests of the single-file verifier
+        run: |
+          sudo apt-get update -qq >/dev/null
+          sudo apt-get install -y -qq zsh >/dev/null
+          ./tests/verify.sh

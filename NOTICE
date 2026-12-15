@@ -1,0 +1,42 @@
+The local character of G-closure for nonconvex integral functionals: Lean formalization
+Copyright 2026 Marco Barchiesi
+
+Licensed under the Apache License, Version 2.0; see the file LICENSE.
+
+Third-party material
+--------------------
+
+The modules of lean/GClosure/ listed below are adapted from other Lean
+developments, all released under the Apache License 2.0. Each adapted file
+states its origin and the upstream revision in its header, and the upstream
+licence files are kept next to the adapted code.
+
+1. RiemannDynamics by Will (Ziang) Li,
+   https://github.com/will1491/RiemannDynamics:
+   the modules of lean/GClosure/Analysis/Rigidity/ whose headers say so
+   (local Weyl lemma, weak derivatives, Wirtinger lemmas) and
+   lean/GClosure/Analysis/Compactness/WeakCompactnessL2.lean (weak compactness
+   in Hilbert spaces, Mazur's lemma). Licence:
+   lean/GClosure/Analysis/Rigidity/LICENSE.
+
+2. EllipticPDE by Alejandro Soto Franco,
+   https://github.com/alejandro-soto-franco/EllipticPDE,
+   commit ec784093f30308ef770ff855ce624725adf6f870:
+   lean/GClosure/Analysis/Compactness/EllipticPdes/ and the Rellich embedding
+   used in lean/GClosure/Analysis/Compactness/Rellich.lean. Licence and
+   extraction record: lean/GClosure/Analysis/Compactness/LICENSE.Apache-2.0
+   and lean/GClosure/Analysis/Compactness/PROVENANCE.md.
+
+3. The Carleson project, https://github.com/fpvandoorn/carleson,
+   commit a65358ea0b72c5fce7b51d98aeb60d171b52ec24:
+   the weak type (1,1) covering argument in
+   lean/GClosure/Analysis/Maximal/WeakType.lean. Licence:
+   lean/GClosure/Analysis/Maximal/LICENSE-Carleson.txt.
+
+4. CoarseGraining by Scott Armstrong,
+   https://github.com/scottnarmstrong/CoarseGraining:
+   lean/GClosure/Foundations/TorusSlicing.lean,
+   lean/GClosure/Homogenization/SobolevGluing.lean and
+   lean/GClosure/Homogenization/SmoothBoxCutoff.lean.
+   TorusSlicing.lean also adapts code from AVAnomalousDiffusion by Scott
+   Armstrong, https://github.com/scottnarmstrong/AVAnomalousDiffusion.

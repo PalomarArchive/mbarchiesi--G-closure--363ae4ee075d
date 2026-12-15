@@ -1,0 +1,19 @@
+name = "g-closure"
+version = "0.2.0"
+defaultTargets = ["Statements", "GClosure", "Main"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.35.0-rc2"
+
+[[lean_lib]]
+name = "Statements"
+roots = ["Statements"]
+
+[[lean_lib]]
+name = "GClosure"
+
+[[lean_lib]]
+name = "Main"
+roots = ["Main"]
