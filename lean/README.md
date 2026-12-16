@@ -453,6 +453,9 @@ not been compared line by line with the paper.
 | `GClosure/Example/` | Section 8, including Theorem 1.2 and Corollary 8.4. |
 | `GClosure/Analysis/` | Analytic tools adapted from other Lean developments (see "Provenance"). |
 | `verify.sh`, `tests/verify.sh` | Single-file verifier and its regression tests. |
+| [Challenge.lean](Challenge.lean), [Solution.lean](Solution.lean) | For the comparator: `Challenge.lean` repeats the definitions of `Statements.lean` verbatim and states the 18 propositions and `MainGoal` as theorems with `sorry`; `Solution.lean` proves them from `Main.lean`. |
+| [comparator.json](comparator.json), `scripts/verify-comparator.sh` | Configuration of `lake comparator` and the script that runs it. |
+| [formalization.yaml](formalization.yaml) | Metadata of the formalization. |
 
 The three files that prove Lemma 3.1 (`Homogenization/DiagonalCap`,
 `Homogenization/TorusLipschitzTruncation`, `Homogenization/BoundedSlopeReplacementVarying`)

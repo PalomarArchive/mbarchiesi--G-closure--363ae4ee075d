@@ -30,7 +30,7 @@ jobs:
         # The only expected matches are the ten set_option lines listed in lean/README.md.
         run: |
           matches=$(grep -rnE '\b(sorry|admit|native_decide|unsafe|implemented_by|opaque)\b|^\s*axiom\b|@\[extern|set_option' \
-            Statements.lean Main.lean GClosure.lean GClosure --include='*.lean' || true)
+            Statements.lean Main.lean Solution.lean GClosure.lean GClosure --include='*.lean' || true)
           printf '%s\n' "$matches"
           others=$(printf '%s\n' "$matches" | grep -v 'set_option' | grep -c . || true)
           options=$(printf '%s\n' "$matches" | grep -c 'set_option' || true)
@@ -64,3 +64,31 @@ jobs:
           sudo apt-get update -qq >/dev/null
           sudo apt-get install -y -qq zsh >/dev/null
           ./tests/verify.sh
+
+  comparator:
+    name: Check Challenge against Solution
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          lake-package-directory: lean
+          build: false
+
+      - name: Install bubblewrap for lake comparator's sandbox
+        # Ubuntu 24.04 restricts unprivileged user namespaces through AppArmor,
+        # which `bwrap` needs for the sandbox; the runner is disposable.
+        run: |
+          sudo apt-get update -qq >/dev/null
+          sudo apt-get install -y -qq bubblewrap >/dev/null
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Run the toolchain's lake comparator
+        run: ./scripts/verify-comparator.sh

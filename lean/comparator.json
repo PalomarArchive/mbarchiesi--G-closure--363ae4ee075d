@@ -1,0 +1,32 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "GClosureChallenge.theorem_2_1",
+    "GClosureChallenge.corollary_2_2",
+    "GClosureChallenge.domainIndependence",
+    "GClosureChallenge.theorem_1_1_inclusion",
+    "GClosureChallenge.theorem_1_1_identity",
+    "GClosureChallenge.theorem_1_1_local",
+    "GClosureChallenge.corollary_6_3_closure",
+    "GClosureChallenge.corollary_6_3",
+    "GClosureChallenge.corollary_7_1",
+    "GClosureChallenge.corollary_7_2",
+    "GClosureChallenge.theorem_1_2_constituents",
+    "GClosureChallenge.theorem_1_2_hom_zero",
+    "GClosureChallenge.theorem_1_2_attained",
+    "GClosureChallenge.theorem_1_2_upper",
+    "GClosureChallenge.theorem_1_2_lower",
+    "GClosureChallenge.theorem_1_2_positive",
+    "GClosureChallenge.theorem_1_2_envelope",
+    "GClosureChallenge.corollary_8_4",
+    "GClosureChallenge.main_goal"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

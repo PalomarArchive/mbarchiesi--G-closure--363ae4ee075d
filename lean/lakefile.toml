@@ -1,6 +1,6 @@
 name = "g-closure"
 version = "0.2.0"
-defaultTargets = ["Statements", "GClosure", "Main"]
+defaultTargets = ["Statements", "GClosure", "Main", "Challenge", "Solution"]
 
 [[require]]
 name = "mathlib"
@@ -17,3 +17,11 @@ name = "GClosure"
 [[lean_lib]]
 name = "Main"
 roots = ["Main"]
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

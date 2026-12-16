@@ -103,6 +103,19 @@ that check and its scope. The workflow in `.github/workflows/ci.yml` runs the
 source scan, the build, the axiom check and the regression tests of the
 single-file verifier `lean/verify.sh`.
 
+For the [Palomar registry](https://palomar-registry.org/),
+[`Challenge.lean`](lean/Challenge.lean) repeats the definitions of
+`Statements.lean` verbatim and states the eighteen propositions and `MainGoal`
+as theorems with `sorry` in place of the proofs, and
+[`Solution.lean`](lean/Solution.lean) proves them from `Main.lean`. On Linux
+with `bubblewrap` installed, `lean/scripts/verify-comparator.sh` runs
+`lake comparator` on the pair, as configured in
+[`comparator.json`](lean/comparator.json): it checks that the statements agree
+and that no axiom beyond the three above is used, and replays the proofs in the
+independent kernels shipped with the toolchain. The workflow runs this check
+too. [`formalization.yaml`](lean/formalization.yaml) holds the metadata of the
+formalization.
+
 ## Toolchain
 
 Lean `v4.35.0-rc2` and Mathlib `v4.35.0-rc2` (commit `0653561`), pinned in
@@ -119,8 +132,12 @@ G_closure_formal_verification.tex
 lean/                               Lake package
 ├── Statements.lean                 definitions and the 18 statements (imports Mathlib only)
 ├── Main.lean                       proof of main_goal
+├── Challenge.lean, Solution.lean   the statements and their proofs, for the comparator
+├── comparator.json                 configuration of the comparator check
+├── formalization.yaml              metadata of the formalization
 ├── GClosure.lean, GClosure/        the library
 ├── verify.sh, tests/               single-file verifier and its regression tests
+├── scripts/verify-comparator.sh    runs lake comparator on Challenge and Solution
 └── README.md                       guide to the statements and proofs
 .github/                            continuous integration
 ```

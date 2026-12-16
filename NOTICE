@@ -40,3 +40,8 @@ licence files are kept next to the adapted code.
    lean/GClosure/Homogenization/SmoothBoxCutoff.lean.
    TorusSlicing.lean also adapts code from AVAnomalousDiffusion by Scott
    Armstrong, https://github.com/scottnarmstrong/AVAnomalousDiffusion.
+
+5. The Palomar submission template,
+   https://github.com/PalomarRegistry/PalomarTemplate, Apache License 2.0:
+   lean/scripts/verify-comparator.sh and the comparator job of the
+   continuous-integration workflow are based on it.
